@@ -1595,6 +1595,8 @@ window.qrcode=function(t,l){var d=[],q=null;return{addData:function(s){d.push(s)
   </div>
   <p class="small-note">Print station: open this link on the laptop that is connected to the printer. It shows every new collage and prints it.</p>
   <div class="btnrow"><button class="btn alt small" id="hInstall">📲 Install as app</button></div>
+  <div class="btnrow"><button class="btn alt small" id="hUpdate">🔄 Update app (clear old version)</button></div>
+  <p class="small-note">Version <b>14</b>. If this number is lower on your phone, tap the button above.</p>
   <p class="small-note" id="installHelp"></p>
   <button class="btn small" data-close>Close</button>
 </div></div>
@@ -2593,6 +2595,10 @@ function applyEventLabels(){
 }
 function showLogoUi(){ $("#logoPrev").hidden=!cfg.lg; if(cfg.lg) $("#logoPrev").src=cfg.lg; $("#logoClear").hidden=!cfg.lg; $("#logoBtn").textContent=cfg.lg?"⬆ Change logo":"⬆ Upload logo"; }
 $("#hEv").onchange=applyEventLabels;
+$("#hUpdate").onclick=async()=>{
+  try{ const rs=await navigator.serviceWorker.getRegistrations(); await Promise.all(rs.map(r=>r.unregister())); const ks=await caches.keys(); await Promise.all(ks.map(k=>caches.delete(k))); }catch(e){}
+  toast("Updating…"); setTimeout(()=>{ location.href=location.pathname+location.search+"#u"+Date.now(); location.reload(); },400);
+};
 $("#logoBtn").onclick=()=>{ if(!cloudOn()){ toast("Fill in Cloud name + Upload preset first (☁ Photo album), tap Save, then upload."); return; } $("#logoFile").click(); };
 $("#logoClear").onclick=()=>{ cfg.lg=""; saveCfg(); loadLogo(); showLogoUi(); refreshHost(); };
 $("#logoFile").onchange=async e=>{
