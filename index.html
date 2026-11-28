@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Photobooth</title>
 <link rel="manifest" href="manifest.json">
+<script src="lang.js"></script>
 <meta name="theme-color" content="#c98f86">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -1290,6 +1291,9 @@ window.qrcode=function(t,l){var d=[],q=null;return{addData:function(s){d.push(s)
   @keyframes float{50%{transform:translateY(-12px) rotate(8deg)}}
   #gear{position:absolute;right:12px;bottom:calc(env(safe-area-inset-bottom) + 10px);font-size:26px;background:#fff;border-radius:50%;width:46px;height:46px;box-shadow:0 2px 10px rgba(0,0,0,.2);opacity:.9}
   .small-note{font-size:13px;opacity:.7}
+  .langsw{position:absolute;top:max(12px,env(safe-area-inset-top));right:12px;z-index:5;display:flex;gap:4px;background:rgba(255,255,255,.75);border-radius:999px;padding:3px}
+  .langsw button{border:0;background:transparent;font:inherit;font-weight:700;font-size:13px;padding:5px 11px;border-radius:999px;color:#6b5a52;cursor:pointer}
+  .langsw button.on{background:var(--rose);color:#fff}
 
   #sLayout h2{text-align:center;margin:8px 0 2px}
   #layouts{display:grid;grid-template-columns:1fr 1fr;gap:14px;padding:12px 4px;overflow:auto}
@@ -1437,6 +1441,7 @@ window.qrcode=function(t,l){var d=[],q=null;return{addData:function(s){d.push(s)
 <body>
 
 <section id="sWelcome" class="screen active">
+  <div class="langsw" id="langSw"><button data-lang="en">EN</button><button data-lang="zh">中文</button><button data-lang="ms">BM</button></div>
   <span class="deco" style="left:12%;top:14%">🌸</span>
   <span class="deco" style="right:12%;top:20%;animation-delay:1s">💍</span>
   <span class="deco" style="left:18%;bottom:20%;animation-delay:2s">🥂</span>
@@ -1477,6 +1482,7 @@ window.qrcode=function(t,l){var d=[],q=null;return{addData:function(s){d.push(s)
     </div>
   </div>
   <div class="camfx"><label><input type="checkbox" id="bOn"> ✨ Beauty</label><input type="range" id="bLvl" min="10" max="100" step="5"><span id="bVal"></span></div>
+  <div class="camfx"><label>💎 Face slim</label><input type="range" id="sLvl" min="0" max="100" step="5"><span id="sVal"></span></div>
   <div class="modes" id="modes">
     <button data-m="clean">✨ Clean</button><button data-m="ccd">📟 CCD</button><button data-m="film">🎞 Film</button><button data-m="bw">⚫ B&amp;W</button>
   </div>
@@ -1518,7 +1524,7 @@ window.qrcode=function(t,l){var d=[],q=null;return{addData:function(s){d.push(s)
       <rect x="30" y="18" width="40" height="16" rx="5" fill="#fff" opacity=".55"/>
       <circle cx="112" cy="80" r="35" fill="#2b2b2e"/><circle cx="112" cy="80" r="25" fill="#17171a"/><circle cx="112" cy="80" r="12" fill="#34456a"/><circle cx="104" cy="72" r="4.5" fill="#fff" opacity=".65"/>
       <rect x="192" y="60" width="78" height="42" rx="7" fill="#fff" stroke="#cfc6b6" stroke-width="2"/>
-      <circle cx="231" cy="81" r="13" fill="#fff3b8"/><circle id="polaFlash" cx="231" cy="81" r="15" fill="#fff"/>
+      <circle cx="231" cy="81" r="13" fill="#fff3b8"/><circle id="polaFlash" cx="231" cy="81" r="16" fill="#fff"/>
       <rect x="40" y="108" width="240" height="10" rx="5" fill="#2a2a2a"/>
     </svg>
     <div id="ejectBox"><div id="polaCard"><img id="finalImg" alt="Your photobooth photo"><div id="polaCap"></div></div></div>
@@ -1557,6 +1563,7 @@ window.qrcode=function(t,l){var d=[],q=null;return{addData:function(s){d.push(s)
 <div class="modal" id="mHost"><div class="sheet">
   <h3 id="hTitle">✏️ Event settings</h3>
   <label>Event type<select id="hEv"></select></label>
+  <label>Language for guests<select id="hLang"><option value="">Auto (phone language)</option><option value="en">English</option><option value="zh">中文</option><option value="ms">Bahasa Melayu</option></select></label>
   <p class="small-note">Fill this in, tap Save, then print the QR sign. Guests who scan it get your settings automatically.</p>
   <label><span id="lB">Bride name</span><input id="hB" type="text" maxlength="24" placeholder="Shir"></label>
   <label id="lblG"><span id="lG">Groom name</span><input id="hG" type="text" maxlength="24" placeholder="Lin"></label>
@@ -1596,7 +1603,7 @@ window.qrcode=function(t,l){var d=[],q=null;return{addData:function(s){d.push(s)
   <p class="small-note">Print station: open this link on the laptop that is connected to the printer. It shows every new collage and prints it.</p>
   <div class="btnrow"><button class="btn alt small" id="hInstall">📲 Install as app</button></div>
   <div class="btnrow"><button class="btn alt small" id="hUpdate">🔄 Update app (clear old version)</button></div>
-  <p class="small-note">Version <b>14</b>. If this number is lower on your phone, tap the button above.</p>
+  <p class="small-note">Version <b>17</b>. If this number is lower on your phone, tap the button above.</p>
   <p class="small-note" id="installHelp"></p>
   <button class="btn small" data-close>Close</button>
 </div></div>
@@ -1606,7 +1613,7 @@ window.qrcode=function(t,l){var d=[],q=null;return{addData:function(s){d.push(s)
 
 <script>
 /* ================= settings ================= */
-const DEF = {b:"Shir", g:"Lin", d:"2027-11-11", c:"#c98f86", p:"4x6", t:"", cn:"", up:"", tg:"wedding-photobooth", raw:"0", ev:"wedding", lg:""};
+const DEF = {b:"Shir", g:"Lin", d:"2027-11-11", c:"#c98f86", p:"4x6", t:"", cn:"", up:"", tg:"wedding-photobooth", raw:"0", ev:"wedding", lg:"", lang:""};
 const PAPERS = {
   "4x6": {label:"4 × 6 in (10 × 15 cm)", w:"4in",  h:"6in"},
   "5x7": {label:"5 × 7 in (13 × 18 cm)", w:"5in",  h:"7in"},
@@ -1630,12 +1637,12 @@ const cfg = (()=>{
   return o;
 })();
 function saveCfg(){ try{ localStorage.setItem("pbcfg2",JSON.stringify(cfg)); }catch(e){} }
-const names = () => { const E=EV(), n2=E.n2?cfg.g:""; return cfg.b && n2 ? cfg.b+E.join+n2 : (cfg.b||n2||E.fb); };
+const names = () => { const E=EV(), n2=E.n2?cfg.g:""; return cfg.b && n2 ? cfg.b+E.join+n2 : (cfg.b||n2||tr(E.fb)); };
 const MONTHS=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
 const dparts = () => { const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(cfg.d||""); return m?{y:m[1],m:m[2],d:m[3]}:null; };
 const fmtDate = () => { const p=dparts(); return p ? `${p.d} · ${p.m} · ${p.y}` : (cfg.d||""); };
 const stampText = () => { const p=dparts(); return p ? `'${p.y.slice(2)} ${p.m} ${p.d}` : ""; };
-const footerText = () => cfg.t || EV().thanks;
+const footerText = () => cfg.t || tr(EV().thanks);
 
 function hex2rgb(h){ h=h.replace("#",""); if(h.length===3) h=h.split("").map(x=>x+x).join(""); const n=parseInt(h,16); return [(n>>16)&255,(n>>8)&255,n&255]; }
 function mix(a,b,t){ const A=hex2rgb(a),B=hex2rgb(b); return "#"+A.map((v,i)=>Math.round(v+(B[i]-v)*t).toString(16).padStart(2,"0")).join(""); }
@@ -1756,7 +1763,7 @@ const TFONTS = [
 const TCOLORS = ["#ffffff","#222222","#c98f86","#b8935a","#e0457b","#2b6fd6","#3f8f5f","#ff9a2e","#f5d142","#9b5de5"];
 
 const state = {layout:null, raw:[], shots:[], frame:THEME, objs:[], sel:null, tab:"stickers", cat:"✍ Names", editText:null, tfont:0, tcolor:"#ffffff", gcolor:"#ffffff",
-  beauty:{on:true, level:60}, filter:"none"};
+  beauty:{on:true, level:60, slim:0}, filter:"none"};
 
 /* ================= helpers ================= */
 function show(id){ document.querySelectorAll(".screen").forEach(s=>s.classList.toggle("active", s.id===id)); requestAnimationFrame(()=>{fitVF();fitStage();}); }
@@ -1809,9 +1816,25 @@ function beautyPx(r,g,b,t1r,t1g,t1b,t2r,t2g,t2b,L){
   const R=y+1.402*cR, G=y-.344136*cB-.714136*cR, B=y+1.772*cB;
   BP[0]=R>255?255:R<0?0:R; BP[1]=G>255?255:G<0?0:G; BP[2]=B>255?255:B<0?0:B;
 }
-function processShot(raw){
-  const fx=state.filter, B=state.beauty, useB=B.on && B.level>0;
-  if(!useB && fx==="none") return raw;
+/* ---- face slim: pulls the cheeks and jaw inwards around the middle of the frame (where the camera guide puts the face).
+   The same maths runs in the live preview shader. k = amount 0..1 */
+const SLIM_CX=.5, SLIM_CY=.50, SLIM_RX=.36, SLIM_RY=.34;
+function slimWarp(raw,k){
+  const w=raw.width, h=raw.height, a=mkCanvas(w,h).getContext("2d",{willReadFrequently:true});
+  a.drawImage(raw,0,0); const src=a.getImageData(0,0,w,h), sd=src.data, out=a.createImageData(w,h), od=out.data;
+  for(let y=0,i=0;y<h;y++){ const v=y/h, dy=(v-SLIM_CY)/SLIM_RY, jaw=v>SLIM_CY-.04?1:.55;
+    for(let x=0;x<w;x++,i+=4){
+      const u=x/w, dx=(u-SLIM_CX)/SLIM_RX, r2=dx*dx+dy*dy; let sx=x;
+      if(r2<1){ const f=(1-r2)*(1-r2); sx=(SLIM_CX+(u-SLIM_CX)*(1+.42*k*f*jaw))*w; }
+      const x0=Math.max(0,Math.min(w-2,Math.floor(sx))), fx=sx-x0, j=(y*w+x0)*4;
+      for(let c=0;c<4;c++) od[i+c]=sd[j+c]*(1-fx)+sd[j+4+c]*fx;
+    } }
+  a.putImageData(out,0,0); return a.canvas;
+}
+function processShot(raw0){
+  const fx=state.filter, B=state.beauty, useB=B.on && B.level>0, slim=(B.slim||0)/100;
+  if(!useB && fx==="none" && slim<=0) return raw0;
+  const raw = slim>0 ? slimWarp(raw0,slim) : raw0;
   const w=raw.width, h=raw.height, c=mkCanvas(w,h), x=c.getContext("2d",{willReadFrequently:true});
   x.drawImage(raw,0,0);
   const img=x.getImageData(0,0,w,h), d=img.data; let b1=null, b2=null;
@@ -1873,9 +1896,9 @@ function previewFx(){
   document.querySelectorAll("#modes button").forEach(b=>b.classList.toggle("on",b.dataset.m===m));
   const mf = m==="ccd" ? "contrast(1.12) saturate(1.25) brightness(1.05)" : m==="film" ? "sepia(.22) contrast(.95) saturate(.88) brightness(1.03)" : m==="bw" ? "grayscale(1) contrast(1.12)" : "";
   vid.style.filter = mf || "none"; pv.style.filter = mf || "none"; pvgl.style.filter = mf || "none";
-  const show = B.on && B.level>0 && pvReady;
+  const show = ((B.on && B.level>0) || B.slim>0) && pvReady;
   pvgl.style.display = (show && pvGL) ? "block" : "none"; pv.style.display = (show && !pvGL) ? "block" : "none";
-  $("#bOn").checked=B.on; $("#bLvl").value=B.level; $("#bVal").textContent=B.on?B.level+"%":"off"; $("#bLvl").disabled=!B.on;
+  $("#bOn").checked=B.on; $("#bLvl").value=B.level; $("#bVal").textContent=B.on?B.level+"%":"off"; $("#bLvl").disabled=!B.on; $("#sLvl").value=B.slim||0; $("#sVal").textContent=B.slim>0?B.slim+"%":"off";
   $("#hudStamp").textContent=stampText();
   $("#hudNum").textContent="▶ "+(Math.min((state.shots.filter(Boolean).length)+1, 99))+"A";
 }
@@ -1911,10 +1934,12 @@ function pvLoop(ts){
 /* ---- GPU version of the preview (WebGL): same maths as beautyPx, but at full screen sharpness ---- */
 const GL_VS="attribute vec2 p;varying vec2 vUv;void main(){vUv=p*.5+.5;gl_Position=vec4(p,0.,1.);}";
 const GL_COPY="precision mediump float;varying vec2 vUv;uniform sampler2D uT;uniform vec4 uCrop;void main(){gl_FragColor=texture2D(uT,vUv*uCrop.zw+uCrop.xy);}";
-const GL_BEAUTY=`precision highp float;varying vec2 vUv;uniform sampler2D uVid,uB1,uB2;uniform vec4 uCrop;uniform float uL;
+const GL_BEAUTY=`precision highp float;varying vec2 vUv;uniform sampler2D uVid,uB1,uB2;uniform vec4 uCrop;uniform float uL,uS;
 void main(){
-  vec3 c=texture2D(uVid,vUv*uCrop.zw+uCrop.xy).rgb*255.;
-  vec3 t=texture2D(uB1,vUv).rgb*255.*.7+texture2D(uB2,vUv).rgb*255.*.3;
+  vec2 q=vUv; vec2 d=vec2((1.-q.y-.50)/.34,0.); d.y=d.x; d.x=(q.x-.5)/.36; float r2=d.x*d.x+d.y*d.y;
+  if(r2<1.){ float f=(1.-r2)*(1.-r2); float jaw=(1.-q.y)>.50-.04?1.:.55; q.x=.5+(q.x-.5)*(1.+.42*uS*f*jaw); }
+  vec3 c=texture2D(uVid,q*uCrop.zw+uCrop.xy).rgb*255.;
+  vec3 t=texture2D(uB1,q).rgb*255.*.7+texture2D(uB2,q).rgb*255.*.3;
   float L=uL, Y=dot(c,vec3(.299,.587,.114)), cb=-.168736*c.r-.331264*c.g+.5*c.b, cr=.5*c.r-.418688*c.g-.081312*c.b;
   float YT=dot(t,vec3(.299,.587,.114)), cbT=-.168736*t.r-.331264*t.g+.5*t.b, crT=.5*t.r-.418688*t.g-.081312*t.b;
   float dcb=(cb+24.)/26., dcr=(cr-24.)/22., skin=clamp(1.5-(dcb*dcb+dcr*dcr),0.,1.);
@@ -1965,13 +1990,13 @@ function glFrame(){
   gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D,G.vtex); gl.uniform1i(U("uVid"),0);
   gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D,G.fbo[2].t); gl.uniform1i(U("uB1"),1);
   gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D,G.fbo[3].t); gl.uniform1i(U("uB2"),2);
-  gl.uniform4f(U("uCrop"),...crop); gl.uniform1f(U("uL"),B.level/100); gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
+  gl.uniform4f(U("uCrop"),...crop); gl.uniform1f(U("uL"),B.on?B.level/100:0); gl.uniform1f(U("uS"),(B.slim||0)/100); gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
   gl.activeTexture(gl.TEXTURE0); return true;
 }
 function glLoop(){
   if(!stream){ pvRun=false; pvReady=false; pvgl.style.display="none"; return; }
   requestAnimationFrame(glLoop);
-  const B=state.beauty; if(!B.on || B.level<=0) return;
+  const B=state.beauty; if((!B.on || B.level<=0) && !(B.slim>0)) return;
   let ok=false; try{ ok=glFrame(); }catch(e){ pvGL=null; pvRun=false; pvReady=false; startPv(); return; }   // GPU problem: fall back to the CPU preview
   if(ok && !pvReady){ pvReady=true; previewFx(); }
 }
@@ -2034,6 +2059,7 @@ function renderThumbs(){
 }
 $("#bOn").onchange = e => { state.beauty.on=e.target.checked; previewFx(); };
 $("#bLvl").oninput = e => { state.beauty.level=+e.target.value; previewFx(); };
+$("#sLvl").oninput = e => { state.beauty.slim=+e.target.value; previewFx(); };
 $("#flip").onclick = () => { facing = facing==="user" ? "environment" : "user"; startCam(); };
 $("#camBack").onclick = () => {
   token++; stopCam();
@@ -2316,17 +2342,17 @@ function renderTabs(){
       ].filter(it=>it[1]&&it[1].trim());
       body.append(badgeRow(items,(b,[kind,t],i)=>{
         const [bg,fg]=BCOLORS[i%BCOLORS.length]; b.textContent=t;
-        if(kind==="script"){ b.style.cssText="background:#222;color:#fff;font-family:'Great Vibes',cursive;font-size:22px;padding:4px 16px;border-radius:999px"; b.onclick=()=>addObj({type:"text",text:t,font:'130px "Great Vibes", cursive',color:"#ffffff"}); }
+        if(kind==="script"){ b.style.cssText="background:#222;color:#fff;font-family:'Great Vibes',cursive;font-size:22px;padding:4px 16px;border-radius:999px"; b.onclick=()=>addObj({type:"text",text:tr(t),font:'130px "Great Vibes", cursive',color:"#ffffff"}); }
         else if(kind==="stamp"){ b.className="retro"; b.onclick=()=>addObj({type:"text",text:t,font:'100px VT323, monospace',color:"#ff9a2e",glow:"rgba(255,110,0,.9)",hh:110}); }
-        else { b.style.background=bg; b.style.color=fg; b.style.boxShadow="0 0 0 2px "+fg+" inset, 0 1px 6px rgba(0,0,0,.2)"; b.onclick=()=>addObj({type:"badge",text:t,bg,fg}); }
+        else { b.style.background=bg; b.style.color=fg; b.style.boxShadow="0 0 0 2px "+fg+" inset, 0 1px 6px rgba(0,0,0,.2)"; b.onclick=()=>addObj({type:"badge",text:tr(t),bg,fg}); }
       }));
     } else if(state.cat==="🏷 Labels"){
-      body.append(badgeRow(stBadges(),(b,t,i)=>{ const [bg,fg]=BCOLORS[i%BCOLORS.length]; b.textContent=t; b.style.background=bg; b.style.color=fg; b.style.boxShadow="0 0 0 2px "+fg+" inset, 0 1px 6px rgba(0,0,0,.2)"; b.onclick=()=>addObj({type:"badge",text:t,bg,fg}); }));
+      body.append(badgeRow(stBadges(),(b,t,i)=>{ const [bg,fg]=BCOLORS[i%BCOLORS.length]; b.textContent=t; b.style.background=bg; b.style.color=fg; b.style.boxShadow="0 0 0 2px "+fg+" inset, 0 1px 6px rgba(0,0,0,.2)"; b.onclick=()=>addObj({type:"badge",text:tr(t),bg,fg}); }));
       const h=document.createElement("div"); h.className="ghead"; h.textContent="Retro camera labels"; body.append(h);
       body.append(badgeRow(RETRO_LABELS,(b,t,i)=>{ b.className="retro"; b.textContent=t; b.onclick=()=>addObj({type:"badge",text:t,bg:"#111111",fg:i%2?"#ffffff":"#ff9a2e",font:'64px VT323, monospace'}); }));
     } else if(state.cat==="🎀 Tape & seals"){
       body.append(badgeRow(TAPES,(b,col)=>{ b.className="tape"; b.textContent="tape"; b.style.background=col; b.onclick=()=>addObj({type:"tape",color:col}); }));
-      body.append(badgeRow(stSeals(),(b,[t,bg,fg])=>{ b.className="seal"; b.textContent=t; b.style.background=bg; b.style.color=fg; b.style.boxShadow="0 0 0 3px "+fg+" inset"; b.onclick=()=>addObj({type:"seal",text:t,bg,fg}); }));
+      body.append(badgeRow(stSeals(),(b,[t,bg,fg])=>{ b.className="seal"; b.textContent=t; b.style.background=bg; b.style.color=fg; b.style.boxShadow="0 0 0 3px "+fg+" inset"; b.onclick=()=>addObj({type:"seal",text:tr(t),bg,fg}); }));
     } else if(state.cat==="✦ Shapes"){
       const r3=document.createElement("div"); r3.className="row"; r3.style.margin="0 0 4px";
       TCOLORS.forEach(col=>{ const b=document.createElement("button"); b.className="sw"+(col===state.gcolor?" on":""); b.style.background=col; b.onclick=()=>{state.gcolor=col; renderTabs();}; r3.append(b); });
@@ -2369,11 +2395,17 @@ function renderTabs(){
     cb.onchange=()=>{ B.on=cb.checked; rg.disabled=!B.on; val.textContent=B.on?B.level+"%":"off"; applyPhotoFx(); };
     rg.oninput=()=>{ val.textContent=rg.value+"%"; }; rg.onchange=()=>{ B.level=+rg.value; applyPhotoFx(); };
     r1.append(lab,rg,val);
+    const r1s=document.createElement("div"); r1s.className="sliderrow";
+    const labS=document.createElement("label"); labS.textContent="💎 Face slim";
+    const sg=document.createElement("input"); sg.type="range"; sg.min=0; sg.max=100; sg.step=5; sg.value=B.slim||0;
+    const sv=document.createElement("span"); sv.textContent=(B.slim>0)?B.slim+"%":"off";
+    sg.oninput=()=>{ sv.textContent=sg.value>0?sg.value+"%":"off"; }; sg.onchange=()=>{ B.slim=+sg.value; applyPhotoFx(); };
+    r1s.append(labS,sg,sv);
     const t=document.createElement("div"); t.className="ghead"; t.style.marginTop="10px"; t.textContent="Photo look";
     const r2=document.createElement("div"); r2.className="row";
     [["none","Natural"],["ccd","CCD 📟"],["film","Film 🎞"],["retro","Retro 📼"],["bw","B&W"],["warm","Warm"],["soft","Soft"]].forEach(([k,n])=>{
       const b=document.createElement("button"); b.className="chip"+(state.filter===k?" on":""); b.textContent=n; b.onclick=()=>{ state.filter=k; renderTabs(); applyPhotoFx(); }; r2.append(b); });
-    body.append(r1,t,r2);
+    body.append(r1,r1s,t,r2);
   }
   if(state.tab==="stickers") body.scrollTop=keep;
 }
@@ -2533,7 +2565,7 @@ function startEject(){
 }
 $("#againBtn").onclick = () => {
   state.layout=null; state.raw=[]; state.shots=[]; state.objs=[]; state.sel=null; state.editText=null; state.logoGone=false; lastUploadKey="";
-  state.filter="none"; state.frame=THEME; state.beauty={on:true,level:60}; show("sWelcome");
+  state.filter="none"; state.frame=THEME; state.beauty={on:true,level:60,slim:0}; show("sWelcome");
 };
 
 const isStandalone = () => matchMedia("(display-mode: standalone)").matches || navigator.standalone;
@@ -2567,7 +2599,7 @@ function guestUrl(hash){
   return location.origin+location.pathname+"?"+q.toString()+(hash||"");
 }
 function stationUrl(){
-  const q=new URLSearchParams(); [["cn",cfg.cn],["tg",cfg.tg],["p",cfg.p],["b",cfg.b],["g",cfg.g],["c",cfg.c]].forEach(([k,v])=>{ if(v) q.set(k,v); });
+  const q=new URLSearchParams(); [["cn",cfg.cn],["tg",cfg.tg],["p",cfg.p],["b",cfg.b],["g",cfg.g],["c",cfg.c],["lang",getLang()]].forEach(([k,v])=>{ if(v) q.set(k,v); });
   return location.origin+location.pathname.replace(/[^/]*$/,"")+"station.html?"+q.toString();
 }
 $("#openStation").onclick=()=>{ if(!cloudOn()){ toast("Set up the cloud album first"); return; } window.open(stationUrl(),"_blank"); };
@@ -2618,7 +2650,7 @@ $("#logoFile").onchange=async e=>{
 };
 function openHost(){
   const hev=$("#hEv"); if(!hev.options.length) Object.entries(EVENTS).forEach(([k,v])=>{ const o=document.createElement("option"); o.value=k; o.textContent=v.name; hev.append(o); });
-  hev.value=EVENTS[cfg.ev]?cfg.ev:"wedding"; applyEventLabels(); showLogoUi();
+  $("#hLang").value=cfg.lang||""; hev.value=EVENTS[cfg.ev]?cfg.ev:"wedding"; applyEventLabels(); showLogoUi();
   $("#hB").value=cfg.b; $("#hG").value=cfg.g; $("#hD").value=/^\d{4}-\d{2}-\d{2}$/.test(cfg.d)?cfg.d:""; $("#hT").value=cfg.t; $("#hC").value=cfg.c;
   const pr=$("#presets"); pr.innerHTML=""; PRESETS.forEach(col=>{ const b=document.createElement("button"); b.style.background=col; b.onclick=()=>{ $("#hC").value=col; }; pr.append(b); });
   const sel=$("#hP"); sel.innerHTML=""; Object.entries(PAPERS).forEach(([k,p])=>{ const o=document.createElement("option"); o.value=k; o.textContent=p.label; if(k===cfg.p) o.selected=true; sel.append(o); });
@@ -2628,11 +2660,11 @@ function openHost(){
 $("#gear").onclick = openHost; $("#goHost").onclick = openHost;
 $("#hApply").onclick = () => {
   cfg.b=$("#hB").value.trim(); cfg.g=$("#hG").value.trim(); cfg.d=$("#hD").value||cfg.d; cfg.t=$("#hT").value.trim(); cfg.c=$("#hC").value||DEF.c; cfg.p=$("#hP").value;
-  cfg.ev=$("#hEv").value; cfg.cn=$("#hCn").value.trim(); cfg.up=$("#hUp").value.trim(); cfg.tg=($("#hTg").value.trim()||DEF.tg).replace(/[^a-zA-Z0-9_-]/g,"-"); cfg.raw=$("#hRaw").checked?"1":"0";
+  cfg.ev=$("#hEv").value; cfg.lang=$("#hLang").value; if(cfg.lang) setLang(cfg.lang); cfg.cn=$("#hCn").value.trim(); cfg.up=$("#hUp").value.trim(); cfg.tg=($("#hTg").value.trim()||DEF.tg).replace(/[^a-zA-Z0-9_-]/g,"-"); cfg.raw=$("#hRaw").checked?"1":"0";
   saveCfg(); applyTheme(); refreshHost(); toast("Saved. Now print the QR sign.");
 };
-$("#printSign").onclick = () => printSign("Scan to take a photo!", guestUrl(""), "1  Scan     2  Smile     3  Print");
-$("#printAlbum").onclick = () => { if(!cloudOn()){ toast("Set up the cloud album first"); return; } printSign("See all our photos!", guestUrl("#album"), "Scan to view and download"); };
+$("#printSign").onclick = () => printSign(tr("Scan to take a photo!"), guestUrl(""), tr("1  Scan     2  Smile     3  Print"));
+$("#printAlbum").onclick = () => { if(!cloudOn()){ toast("Set up the cloud album first"); return; } printSign(tr("See all our photos!"), guestUrl("#album"), tr("Scan to view and download")); };
 function printSign(title,url,foot){
   const s=mkCanvas(W,H), c=s.getContext("2d"), f=THEME;
   c.fillStyle=f.bg; c.fillRect(0,0,W,H); c.strokeStyle=f.accent; c.lineWidth=8; c.strokeRect(30,30,W-60,H-60); c.lineWidth=2; c.strokeRect(52,52,W-104,H-104);
@@ -2659,6 +2691,8 @@ $("#hInstall").onclick = async () => {
 if("serviceWorker" in navigator && (location.protocol==="https:"||location.hostname==="localhost")) navigator.serviceWorker.register("sw.js").catch(()=>{});
 
 /* ================= start ================= */
+document.querySelectorAll("[data-lang]").forEach(b=>b.onclick=()=>setLang(b.dataset.lang));
+window.onLangChange=()=>{ applyTheme(); if($("#mHost").classList.contains("on")){ applyEventLabels(); showLogoUi(); } if(state.layout && $("#sEdit").classList.contains("active")){ renderTabs(); } };
 applyTheme();
 if(location.hash==="#album" && cloudOn()) openAlbum();
 </script>

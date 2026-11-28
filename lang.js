@@ -13,7 +13,7 @@ var T = {   /* "English": [中文, Bahasa Melayu] */
 "Choose your layout":["选择版面","Pilih susun atur"],
 /* camera */
 "🔄 Flip":["🔄 翻转","🔄 Balik"],
-"✨ Beauty":["✨ 美颜","✨ Kecantikan"],
+"✨ Beauty":["✨ 美颜","✨ Kecantikan"],"💎 Face slim":["💎 瘦脸","💎 Muka Kurus"],
 "✨ Clean":["✨ 清透","✨ Bersih"],
 "🎞 Film":["🎞 胶片","🎞 Filem"],
 "⚫ B&W":["⚫ 黑白","⚫ Hitam putih"],
