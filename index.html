@@ -1607,7 +1607,7 @@ window.qrcode=function(t,l){var d=[],q=null;return{addData:function(s){d.push(s)
   <p class="small-note">Print station: open this link on the laptop that is connected to the printer. It shows every new collage and prints it.</p>
   <div class="btnrow"><button class="btn alt small" id="hInstall">📲 Install as app</button></div>
   <div class="btnrow"><button class="btn alt small" id="hUpdate">🔄 Update app (clear old version)</button></div>
-  <p class="small-note">Version <b>20</b>. If this number is lower on your phone, tap the button above.</p>
+  <p class="small-note">Version <b>21</b>. If this number is lower on your phone, tap the button above.</p>
   <p class="small-note" id="installHelp"></p>
   <button class="btn small" data-close>Close</button>
 </div></div>
@@ -1824,11 +1824,43 @@ function beautyPx(r,g,b,t1r,t1g,t1b,t2r,t2g,t2b,L){
 }
 /* ---- face slim: pulls the cheeks and jaw inwards around the middle of the frame (where the camera guide puts the face).
    The same maths runs in the live preview shader. k = amount 0..1 */
-const SLIM_CX=.5, SLIM_CY=.50, SLIM_RX=.36, SLIM_RY=.34;
+const FACE_DEF={cx:.5,cy:.5,rx:.36,ry:.34,conf:0};
+/* ---- face finder: looks for the biggest patch of skin near the middle of a tiny copy of the video, so slim follows the face.
+   Works on any phone, nothing to download. Returns {cx,cy,rx,ry,conf} in video coordinates (0..1, y downwards). */
+function findFace(d,W,H){
+  const wt=new Float32Array(W*H); let tot=0;
+  for(let y=0,i=0,p=0;y<H;y++) for(let x=0;x<W;x++,i+=4,p++){
+    const r=d[i],g=d[i+1],b=d[i+2], Y=.299*r+.587*g+.114*b; if(Y<45||Y>248) continue;
+    const cb=-.168736*r-.331264*g+.5*b, cr=.5*r-.418688*g-.081312*b, a=(cb+24)/26, c=(cr-24)/22;
+    let e=1.35-(a*a+c*c); e=e<0?0:e>1?1:e; wt[p]=e*e; tot+=e*e; }
+  if(tot<W*H*.012) return null;
+  let cx=.5, cy=.45, sx=.3, sy=.3, sw=0;
+  for(let it=0;it<5;it++){
+    let a=0,mx=0,my=0;
+    for(let y=0,p=0;y<H;y++){ const v=(y+.5)/H, dy=(v-cy)/sy; for(let x=0;x<W;x++,p++){ const w=wt[p]; if(!w) continue;
+      const u=(x+.5)/W, dx=(u-cx)/sx, g=Math.exp(-.5*(dx*dx+dy*dy)); const k=w*g; a+=k; mx+=k*u; my+=k*v; } }
+    if(a<1e-6) return null; cx=mx/a; cy=my/a; sw=a; if(it<2){ sx=.26; sy=.26; } }
+  let a=0,vx=0,vy=0;
+  for(let y=0,p=0;y<H;y++){ const v=(y+.5)/H, dy=(v-cy)/.34; for(let x=0;x<W;x++,p++){ const w=wt[p]; if(!w) continue;
+    const u=(x+.5)/W, dx=(u-cx)/.34, g=Math.exp(-.5*(dx*dx+dy*dy)); if(dx*dx+dy*dy>4) continue; const k=w*g; a+=k; vx+=k*(u-cx)*(u-cx); vy+=k*(v-cy)*(v-cy); } }
+  if(a<1e-6) return null;
+  const rx=Math.max(.14,Math.min(.40,1.85*Math.sqrt(vx/a))), ry=Math.max(.14,Math.min(.40,1.85*Math.sqrt(vy/a)));
+  const conf=Math.max(0,Math.min(1,(sw/(W*H))*14));
+  return {cx,cy:cy-.04*ry,rx,ry,conf};
+}
+const FACE={...FACE_DEF}; let faceT=0; const fcv=document.createElement("canvas"), fcx=fcv.getContext("2d",{willReadFrequently:true});
+function trackFace(){
+  if(!stream||!vid.videoWidth||vid.readyState<2||document.hidden) return;
+  const va=vid.videoWidth/vid.videoHeight, W=44, H=Math.max(8,Math.round(W/va)); fcv.width=W; fcv.height=H;
+  try{ fcx.drawImage(vid,0,0,W,H); const f=findFace(fcx.getImageData(0,0,W,H).data,W,H), t=f?.35:.12, g=f||FACE_DEF;
+    ["cx","cy","rx","ry"].forEach(k=>{ FACE[k]+=(g[k]-FACE[k])*t; }); FACE.conf+=((f?f.conf:0)-FACE.conf)*.35; }catch(e){}
+}
+setInterval(trackFace,110);
 function slimWarp(raw,k){
+  const F=raw._face||FACE_DEF, SLIM_CX=F.cx, SLIM_CY=F.cy, SLIM_RX=F.rx, SLIM_RY=F.ry; k*=(F===FACE_DEF?1:Math.max(.25,Math.min(1,.35+F.conf)));
   const w=raw.width, h=raw.height, a=mkCanvas(w,h).getContext("2d",{willReadFrequently:true});
   a.drawImage(raw,0,0); const src=a.getImageData(0,0,w,h), sd=src.data, out=a.createImageData(w,h), od=out.data;
-  for(let y=0,i=0;y<h;y++){ const v=y/h, dy=(v-SLIM_CY)/SLIM_RY, jaw=(()=>{const t=Math.max(0,Math.min(1,(v-(SLIM_CY-.18))/.26));return .45+.55*t*t*(3-2*t);})();
+  for(let y=0,i=0;y<h;y++){ const v=y/h, dy=(v-SLIM_CY)/SLIM_RY, jaw=(()=>{const t=Math.max(0,Math.min(1,(v-(SLIM_CY-.53*SLIM_RY))/(.77*SLIM_RY)));return .45+.55*t*t*(3-2*t);})();
     for(let x=0;x<w;x++,i+=4){
       const u=x/w, dx=(u-SLIM_CX)/SLIM_RX, r2=dx*dx+dy*dy; let sx=x;
       if(r2<1){ const f=(1-r2)*(1-r2); sx=(SLIM_CX+(u-SLIM_CX)*(1+.42*k*f*jaw))*w; }
@@ -1940,10 +1972,10 @@ function pvLoop(ts){
 /* ---- GPU version of the preview (WebGL): same maths as beautyPx, but at full screen sharpness ---- */
 const GL_VS="attribute vec2 p;varying vec2 vUv;void main(){vUv=p*.5+.5;gl_Position=vec4(p,0.,1.);}";
 const GL_COPY="precision mediump float;varying vec2 vUv;uniform sampler2D uT;uniform vec4 uCrop;void main(){gl_FragColor=texture2D(uT,vUv*uCrop.zw+uCrop.xy);}";
-const GL_BEAUTY=`precision highp float;varying vec2 vUv;uniform sampler2D uVid,uB1,uB2;uniform vec4 uCrop;uniform float uL,uS;
+const GL_BEAUTY=`precision highp float;varying vec2 vUv;uniform sampler2D uVid,uB1,uB2;uniform vec4 uCrop,uF;uniform float uL,uS;
 void main(){
-  vec2 q=vUv; vec2 d=vec2((1.-q.y-.50)/.34,0.); d.y=d.x; d.x=(q.x-.5)/.36; float r2=d.x*d.x+d.y*d.y;
-  if(r2<1.){ float f=(1.-r2)*(1.-r2); float jaw=.45+.55*smoothstep(.50-.18,.50+.08,1.-q.y); q.x=.5+(q.x-.5)*(1.+.42*uS*f*jaw); }
+  vec2 q=vUv; vec2 d=vec2((q.x-uF.x)/uF.z,((1.-q.y)-uF.y)/uF.w); float r2=d.x*d.x+d.y*d.y;
+  if(r2<1.){ float f=(1.-r2)*(1.-r2); float jaw=.45+.55*smoothstep(uF.y-.53*uF.w,uF.y+.24*uF.w,1.-q.y); q.x=uF.x+(q.x-uF.x)*(1.+.42*uS*f*jaw); }
   vec3 c=texture2D(uVid,q*uCrop.zw+uCrop.xy).rgb*255.;
   vec3 t=texture2D(uB1,q).rgb*255.*.7+texture2D(uB2,q).rgb*255.*.3;
   float L=uL, Y=dot(c,vec3(.299,.587,.114)), cb=-.168736*c.r-.331264*c.g+.5*c.b, cr=.5*c.r-.418688*c.g-.081312*c.b;
@@ -1996,7 +2028,8 @@ function glFrame(){
   gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D,G.vtex); gl.uniform1i(U("uVid"),0);
   gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D,G.fbo[2].t); gl.uniform1i(U("uB1"),1);
   gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D,G.fbo[3].t); gl.uniform1i(U("uB2"),2);
-  gl.uniform4f(U("uCrop"),...crop); gl.uniform1f(U("uL"),B.on?B.level/100:0); gl.uniform1f(U("uS"),(B.slim||0)/100); gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
+  gl.uniform4f(U("uCrop"),...crop); gl.uniform1f(U("uL"),B.on?B.level/100:0); { const cropx=crop[0],cropy=crop[1],cw_=crop[2],ch_=crop[3], F=FACE, fm=mirrorOn()?1:0;
+    gl.uniform4f(U("uF"),(F.cx-cropx)/cw_,(F.cy-cropy)/ch_,F.rx/cw_,F.ry/ch_); gl.uniform1f(U("uS"),(B.slim||0)/100*Math.max(.25,Math.min(1,.35+F.conf))); } gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
   gl.activeTexture(gl.TEXTURE0); return true;
 }
 function glLoop(){
@@ -2084,7 +2117,7 @@ function capture(i){
   let w=vid.videoWidth, h=vid.videoHeight; const k=Math.min(1,1600/Math.max(w,h));
   const c=mkCanvas(Math.round(w*k),Math.round(h*k)), x=c.getContext("2d");
   if(mirrorOn()){ x.translate(c.width,0); x.scale(-1,1); }
-  x.drawImage(vid,0,0,c.width,c.height); setShot(i,c);
+  x.drawImage(vid,0,0,c.width,c.height); c._face={cx:mirrorOn()?1-FACE.cx:FACE.cx,cy:FACE.cy,rx:FACE.rx,ry:FACE.ry,conf:FACE.conf}; setShot(i,c);
 }
 function flash(){ const f=$("#flash"); f.classList.remove("go"); void f.offsetWidth; f.classList.add("go"); }
 
