@@ -1607,7 +1607,7 @@ window.qrcode=function(t,l){var d=[],q=null;return{addData:function(s){d.push(s)
   <p class="small-note">Print station: open this link on the laptop that is connected to the printer. It shows every new collage and prints it.</p>
   <div class="btnrow"><button class="btn alt small" id="hInstall">📲 Install as app</button></div>
   <div class="btnrow"><button class="btn alt small" id="hUpdate">🔄 Update app (clear old version)</button></div>
-  <p class="small-note">Version <b>19</b>. If this number is lower on your phone, tap the button above.</p>
+  <p class="small-note">Version <b>20</b>. If this number is lower on your phone, tap the button above.</p>
   <p class="small-note" id="installHelp"></p>
   <button class="btn small" data-close>Close</button>
 </div></div>
@@ -1828,7 +1828,7 @@ const SLIM_CX=.5, SLIM_CY=.50, SLIM_RX=.36, SLIM_RY=.34;
 function slimWarp(raw,k){
   const w=raw.width, h=raw.height, a=mkCanvas(w,h).getContext("2d",{willReadFrequently:true});
   a.drawImage(raw,0,0); const src=a.getImageData(0,0,w,h), sd=src.data, out=a.createImageData(w,h), od=out.data;
-  for(let y=0,i=0;y<h;y++){ const v=y/h, dy=(v-SLIM_CY)/SLIM_RY, jaw=v>SLIM_CY-.04?1:.55;
+  for(let y=0,i=0;y<h;y++){ const v=y/h, dy=(v-SLIM_CY)/SLIM_RY, jaw=(()=>{const t=Math.max(0,Math.min(1,(v-(SLIM_CY-.18))/.26));return .45+.55*t*t*(3-2*t);})();
     for(let x=0;x<w;x++,i+=4){
       const u=x/w, dx=(u-SLIM_CX)/SLIM_RX, r2=dx*dx+dy*dy; let sx=x;
       if(r2<1){ const f=(1-r2)*(1-r2); sx=(SLIM_CX+(u-SLIM_CX)*(1+.42*k*f*jaw))*w; }
@@ -1943,7 +1943,7 @@ const GL_COPY="precision mediump float;varying vec2 vUv;uniform sampler2D uT;uni
 const GL_BEAUTY=`precision highp float;varying vec2 vUv;uniform sampler2D uVid,uB1,uB2;uniform vec4 uCrop;uniform float uL,uS;
 void main(){
   vec2 q=vUv; vec2 d=vec2((1.-q.y-.50)/.34,0.); d.y=d.x; d.x=(q.x-.5)/.36; float r2=d.x*d.x+d.y*d.y;
-  if(r2<1.){ float f=(1.-r2)*(1.-r2); float jaw=(1.-q.y)>.50-.04?1.:.55; q.x=.5+(q.x-.5)*(1.+.42*uS*f*jaw); }
+  if(r2<1.){ float f=(1.-r2)*(1.-r2); float jaw=.45+.55*smoothstep(.50-.18,.50+.08,1.-q.y); q.x=.5+(q.x-.5)*(1.+.42*uS*f*jaw); }
   vec3 c=texture2D(uVid,q*uCrop.zw+uCrop.xy).rgb*255.;
   vec3 t=texture2D(uB1,q).rgb*255.*.7+texture2D(uB2,q).rgb*255.*.3;
   float L=uL, Y=dot(c,vec3(.299,.587,.114)), cb=-.168736*c.r-.331264*c.g+.5*c.b, cr=.5*c.r-.418688*c.g-.081312*c.b;
