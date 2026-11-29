@@ -13,7 +13,7 @@ var T = {   /* "English": [中文, Bahasa Melayu] */
 "Choose your layout":["选择版面","Pilih susun atur"],
 /* camera */
 "🔄 Flip":["🔄 翻转","🔄 Balik"],
-"✨ Beauty":["✨ 美颜","✨ Kecantikan"],"💎 Face slim":["💎 瘦脸","💎 Muka Kurus"],
+"✨ Beauty":["✨ 美颜","✨ Kecantikan"],"Layouts guests can use":["宾客可使用的版面","Susun atur untuk tetamu"],"Untick the layouts you don't want to offer at this event. Tap Save, then print the QR sign again.":["取消勾选此活动不提供的版面。点击保存，然后重新打印二维码牌。","Nyahtanda susun atur yang tidak mahu ditawarkan. Ketik Simpan, kemudian cetak semula papan QR."],"💎 Face slim":["💎 瘦脸","💎 Muka Kurus"],
 "✨ Clean":["✨ 清透","✨ Bersih"],
 "🎞 Film":["🎞 胶片","🎞 Filem"],
 "⚫ B&W":["⚫ 黑白","⚫ Hitam putih"],

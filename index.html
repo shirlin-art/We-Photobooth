@@ -1563,6 +1563,9 @@ window.qrcode=function(t,l){var d=[],q=null;return{addData:function(s){d.push(s)
 <div class="modal" id="mHost"><div class="sheet">
   <h3 id="hTitle">✏️ Event settings</h3>
   <label>Event type<select id="hEv"></select></label>
+  <div class="ghead" style="margin:8px 0 2px">Layouts guests can use</div>
+  <div id="hLy" style="display:grid;grid-template-columns:1fr 1fr;gap:4px 10px;font-size:14px"></div>
+  <p class="small-note">Untick the layouts you don't want to offer at this event. Tap Save, then print the QR sign again.</p>
   <label>Language for guests<select id="hLang"><option value="">Auto (phone language)</option><option value="en">English</option><option value="zh">中文</option><option value="ms">Bahasa Melayu</option></select></label>
   <p class="small-note">Fill this in, tap Save, then print the QR sign. Guests who scan it get your settings automatically.</p>
   <label><span id="lB">Bride name</span><input id="hB" type="text" maxlength="24" placeholder="Shir"></label>
@@ -1603,7 +1606,7 @@ window.qrcode=function(t,l){var d=[],q=null;return{addData:function(s){d.push(s)
   <p class="small-note">Print station: open this link on the laptop that is connected to the printer. It shows every new collage and prints it.</p>
   <div class="btnrow"><button class="btn alt small" id="hInstall">📲 Install as app</button></div>
   <div class="btnrow"><button class="btn alt small" id="hUpdate">🔄 Update app (clear old version)</button></div>
-  <p class="small-note">Version <b>17</b>. If this number is lower on your phone, tap the button above.</p>
+  <p class="small-note">Version <b>18</b>. If this number is lower on your phone, tap the button above.</p>
   <p class="small-note" id="installHelp"></p>
   <button class="btn small" data-close>Close</button>
 </div></div>
@@ -1613,7 +1616,7 @@ window.qrcode=function(t,l){var d=[],q=null;return{addData:function(s){d.push(s)
 
 <script>
 /* ================= settings ================= */
-const DEF = {b:"Shir", g:"Lin", d:"2027-11-11", c:"#c98f86", p:"4x6", t:"", cn:"", up:"", tg:"wedding-photobooth", raw:"0", ev:"wedding", lg:"", lang:""};
+const DEF = {b:"Shir", g:"Lin", d:"2027-11-11", c:"#c98f86", p:"4x6", t:"", cn:"", up:"", tg:"wedding-photobooth", raw:"0", ev:"wedding", lg:"", lang:"", ly:""};
 const PAPERS = {
   "4x6": {label:"4 × 6 in (10 × 15 cm)", w:"4in",  h:"6in"},
   "5x7": {label:"5 × 7 in (13 × 18 cm)", w:"5in",  h:"7in"},
@@ -1633,6 +1636,7 @@ const cfg = (()=>{
   const o=Object.assign({},DEF,saved), q=new URLSearchParams(location.search); let any=false;
   for(const k of Object.keys(DEF)) if(q.has(k)){ o[k]=q.get(k); any=true; }
   if(!PAPERS[o.p]) o.p="4x6";
+  if(any && !q.has("ly")) o.ly="";
   if(any) try{ localStorage.setItem("pbcfg2",JSON.stringify(o)); }catch(e){}
   return o;
 })();
@@ -1782,7 +1786,8 @@ $("#goStart").onclick = () => show("sLayout");
 $("#layBack").onclick = () => show("sWelcome");
 function buildLayouts(){
   const box=$("#layouts"); box.innerHTML="";
-  LAYOUTS.forEach(L=>{
+  const okIds=(cfg.ly||"").split(",").filter(Boolean), list=LAYOUTS.filter(L=>!okIds.length||okIds.includes(L.id)), shown=list.length?list:LAYOUTS;
+  shown.forEach(L=>{
     const card=document.createElement("button"); card.className="lcard";
     const cv=mkCanvas(168,252), c=cv.getContext("2d"); c.scale(cv.width/W, cv.height/H);
     c.fillStyle=THEME.bg; c.fillRect(0,0,W,H); c.strokeStyle=cfg.c; c.lineWidth=18; c.strokeRect(24,24,W-48,H-48);
@@ -2650,6 +2655,8 @@ $("#logoFile").onchange=async e=>{
 };
 function openHost(){
   const hev=$("#hEv"); if(!hev.options.length) Object.entries(EVENTS).forEach(([k,v])=>{ const o=document.createElement("option"); o.value=k; o.textContent=v.name; hev.append(o); });
+  { const on=(cfg.ly||"").split(",").filter(Boolean), box=$("#hLy"); box.innerHTML="";
+    LAYOUTS.forEach(L=>{ const l=document.createElement("label"); l.style.cssText="display:flex;align-items:center;gap:6px;font-weight:600"; const c=document.createElement("input"); c.type="checkbox"; c.value=L.id; c.checked=!on.length||on.includes(L.id); l.append(c,L.name); box.append(l); }); }
   $("#hLang").value=cfg.lang||""; hev.value=EVENTS[cfg.ev]?cfg.ev:"wedding"; applyEventLabels(); showLogoUi();
   $("#hB").value=cfg.b; $("#hG").value=cfg.g; $("#hD").value=/^\d{4}-\d{2}-\d{2}$/.test(cfg.d)?cfg.d:""; $("#hT").value=cfg.t; $("#hC").value=cfg.c;
   const pr=$("#presets"); pr.innerHTML=""; PRESETS.forEach(col=>{ const b=document.createElement("button"); b.style.background=col; b.onclick=()=>{ $("#hC").value=col; }; pr.append(b); });
@@ -2660,8 +2667,9 @@ function openHost(){
 $("#gear").onclick = openHost; $("#goHost").onclick = openHost;
 $("#hApply").onclick = () => {
   cfg.b=$("#hB").value.trim(); cfg.g=$("#hG").value.trim(); cfg.d=$("#hD").value||cfg.d; cfg.t=$("#hT").value.trim(); cfg.c=$("#hC").value||DEF.c; cfg.p=$("#hP").value;
+  { const all=[...document.querySelectorAll("#hLy input")], on=all.filter(c=>c.checked).map(c=>c.value); cfg.ly = (on.length && on.length<all.length) ? on.join(",") : ""; }
   cfg.ev=$("#hEv").value; cfg.lang=$("#hLang").value; if(cfg.lang) setLang(cfg.lang); cfg.cn=$("#hCn").value.trim(); cfg.up=$("#hUp").value.trim(); cfg.tg=($("#hTg").value.trim()||DEF.tg).replace(/[^a-zA-Z0-9_-]/g,"-"); cfg.raw=$("#hRaw").checked?"1":"0";
-  saveCfg(); applyTheme(); refreshHost(); toast("Saved. Now print the QR sign.");
+  saveCfg(); buildLayouts(); applyTheme(); refreshHost(); toast("Saved. Now print the QR sign.");
 };
 $("#printSign").onclick = () => printSign(tr("Scan to take a photo!"), guestUrl(""), tr("1  Scan     2  Smile     3  Print"));
 $("#printAlbum").onclick = () => { if(!cloudOn()){ toast("Set up the cloud album first"); return; } printSign(tr("See all our photos!"), guestUrl("#album"), tr("Scan to view and download")); };
