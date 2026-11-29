@@ -1580,7 +1580,9 @@ window.qrcode=function(t,l){var d=[],q=null;return{addData:function(s){d.push(s)
     <button class="btn alt small" id="logoClear" type="button" hidden>Remove</button>
     <input id="logoFile" type="file" accept="image/*" hidden>
   </div>
-  <p class="small-note">The logo goes on every collage (guests can move or delete it). Uploading needs the cloud album settings below, so guests' phones can load it.</p>
+  <p class="small-note">The logo goes on every collage (guests can move or delete it). Without the cloud album, the logo is saved on this phone only.</p>
+  <label>Logo file in GitHub (so guests' phones show it too)<input id="hLg" type="text" placeholder="logos/acme.png" autocapitalize="none" autocorrect="off"></label>
+  <p class="small-note">Upload the logo file into your GitHub repo (a folder like logos), then type its path here, e.g. logos/acme.png. It goes into the QR automatically, no cloud needed.</p>
   <label>Theme colour</label>
   <div class="presets" id="presets"></div>
   <input id="hC" type="color" style="width:100%;height:42px;border:2px solid #e5d8ca;border-radius:10px;padding:2px;background:#fff">
@@ -1607,7 +1609,7 @@ window.qrcode=function(t,l){var d=[],q=null;return{addData:function(s){d.push(s)
   <p class="small-note">Print station: open this link on the laptop that is connected to the printer. It shows every new collage and prints it.</p>
   <div class="btnrow"><button class="btn alt small" id="hInstall">📲 Install as app</button></div>
   <div class="btnrow"><button class="btn alt small" id="hUpdate">🔄 Update app (clear old version)</button></div>
-  <p class="small-note">Version <b>21</b>. If this number is lower on your phone, tap the button above.</p>
+  <p class="small-note">Version <b>22</b>. If this number is lower on your phone, tap the button above.</p>
   <p class="small-note" id="installHelp"></p>
   <button class="btn small" data-close>Close</button>
 </div></div>
@@ -1657,7 +1659,8 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 let W = 1200; const H = 1800, TW = 600; let TILE = false;
 let logoImg = null;
 const logoOK = () => !!(logoImg && logoImg.naturalWidth);
-function loadLogo(){ logoImg=null; if(!cfg.lg) return; const i=new Image(); i.crossOrigin="anonymous"; i.onload=()=>{ logoImg=i; baseDirty=true; try{ redraw(); }catch(e){} }; i.src=cfg.lg; }   /* TW: width of one strip when a sheet holds two copies */
+const localLogo=()=>{ try{return localStorage.getItem("pblogo")||"";}catch(e){return "";} }, logoSrc=()=>cfg.lg||localLogo();
+function loadLogo(){ logoImg=null; if(!logoSrc()) return; const i=new Image(); i.crossOrigin="anonymous"; i.onload=()=>{ logoImg=i; baseDirty=true; try{ redraw(); }catch(e){} }; i.src=logoSrc(); }   /* TW: width of one strip when a sheet holds two copies */
 
 /* ================= frames ================= */
 const FRAMES = [
@@ -2668,22 +2671,25 @@ function applyEventLabels(){
   $("#hB").placeholder=E.ph[0]; $("#hG").placeholder=E.ph[1]||"";
   $("#hTitle").textContent="✏️ "+E.name.replace(/^\S+\s/,"")+" settings"; $("#hT").placeholder=E.thanks;
 }
-function showLogoUi(){ $("#logoPrev").hidden=!cfg.lg; if(cfg.lg) $("#logoPrev").src=cfg.lg; $("#logoClear").hidden=!cfg.lg; $("#logoBtn").textContent=cfg.lg?"⬆ Change logo":"⬆ Upload logo"; }
+function showLogoUi(){ const ls=logoSrc(); $("#logoPrev").hidden=!ls; if(ls) $("#logoPrev").src=ls; $("#logoClear").hidden=!ls; $("#logoBtn").textContent=ls?"⬆ Change logo":"⬆ Upload logo"; $("#hLg").value=/^https?:/.test(cfg.lg||"")?"":(cfg.lg||""); }
 $("#hEv").onchange=applyEventLabels;
 $("#hUpdate").onclick=async()=>{
   try{ const rs=await navigator.serviceWorker.getRegistrations(); await Promise.all(rs.map(r=>r.unregister())); const ks=await caches.keys(); await Promise.all(ks.map(k=>caches.delete(k))); }catch(e){}
   toast("Updating…"); setTimeout(()=>{ location.href=location.pathname+location.search+"#u"+Date.now(); location.reload(); },400);
 };
-$("#logoBtn").onclick=()=>{ if(!cloudOn()){ toast("Fill in Cloud name + Upload preset first (☁ Photo album), tap Save, then upload."); return; } $("#logoFile").click(); };
-$("#logoClear").onclick=()=>{ cfg.lg=""; saveCfg(); loadLogo(); showLogoUi(); refreshHost(); };
+$("#logoBtn").onclick=()=>$("#logoFile").click();
+$("#logoClear").onclick=()=>{ cfg.lg=""; try{localStorage.removeItem("pblogo");}catch(e){} saveCfg(); loadLogo(); showLogoUi(); refreshHost(); };
 $("#logoFile").onchange=async e=>{
   const f=e.target.files[0]; e.target.value=""; if(!f) return;
   try{
     cfg.cn=$("#hCn").value.trim()||cfg.cn; cfg.up=$("#hUp").value.trim()||cfg.up;
-    toast("Uploading logo…");
     const url=URL.createObjectURL(f), im=new Image(); im.src=url; await im.decode();
     const k=Math.min(1,700/Math.max(im.naturalWidth,im.naturalHeight)), c=mkCanvas(Math.round(im.naturalWidth*k),Math.round(im.naturalHeight*k));
     c.getContext("2d").drawImage(im,0,0,c.width,c.height); URL.revokeObjectURL(url);
+    if(!cloudOn()){   /* no cloud: keep the logo on this phone only */
+      try{ localStorage.setItem("pblogo",c.toDataURL("image/png")); }catch(e){ throw new Error("too big for this phone"); }
+      loadLogo(); showLogoUi(); toast("Logo saved on this phone ✓ For guests' phones, see 'Logo file in GitHub' below."); return; }
+    toast("Uploading logo…");
     const blob=await new Promise(r=>c.toBlob(r,"image/png")), fd=new FormData();
     fd.append("file",blob,"logo.png"); fd.append("upload_preset",cfg.up); fd.append("tags","logo");
     const r=await fetch(`https://api.cloudinary.com/v1_1/${encodeURIComponent(cfg.cn)}/image/upload`,{method:"POST",body:fd}), j=await r.json();
@@ -2706,7 +2712,7 @@ $("#gear").onclick = openHost; $("#goHost").onclick = openHost;
 $("#hApply").onclick = () => {
   cfg.b=$("#hB").value.trim(); cfg.g=$("#hG").value.trim(); cfg.d=$("#hD").value||cfg.d; cfg.t=$("#hT").value.trim(); cfg.c=$("#hC").value||DEF.c; cfg.p=$("#hP").value;
   { const all=[...document.querySelectorAll("#hLy input")], on=all.filter(c=>c.checked).map(c=>c.value); cfg.ly = (on.length && on.length<all.length) ? on.join(",") : ""; }
-  cfg.mir=$("#hMir").value; applyMirror(); cfg.ev=$("#hEv").value; cfg.lang=$("#hLang").value; if(cfg.lang) setLang(cfg.lang); cfg.cn=$("#hCn").value.trim(); cfg.up=$("#hUp").value.trim(); cfg.tg=($("#hTg").value.trim()||DEF.tg).replace(/[^a-zA-Z0-9_-]/g,"-"); cfg.raw=$("#hRaw").checked?"1":"0";
+  cfg.mir=$("#hMir").value; applyMirror(); { const lg=$("#hLg").value.trim().replace(/^\/+/,""); if(lg) cfg.lg=lg; else if(!/^https?:/.test(cfg.lg||"")) cfg.lg=""; loadLogo(); showLogoUi(); } cfg.ev=$("#hEv").value; cfg.lang=$("#hLang").value; if(cfg.lang) setLang(cfg.lang); cfg.cn=$("#hCn").value.trim(); cfg.up=$("#hUp").value.trim(); cfg.tg=($("#hTg").value.trim()||DEF.tg).replace(/[^a-zA-Z0-9_-]/g,"-"); cfg.raw=$("#hRaw").checked?"1":"0";
   saveCfg(); buildLayouts(); applyTheme(); refreshHost(); toast("Saved. Now print the QR sign.");
 };
 $("#printSign").onclick = () => printSign(tr("Scan to take a photo!"), guestUrl(""), tr("1  Scan     2  Smile     3  Print"));
