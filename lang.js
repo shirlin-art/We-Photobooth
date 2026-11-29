@@ -13,7 +13,7 @@ var T = {   /* "English": [中文, Bahasa Melayu] */
 "Choose your layout":["选择版面","Pilih susun atur"],
 /* camera */
 "🔄 Flip":["🔄 翻转","🔄 Balik"],
-"✨ Beauty":["✨ 美颜","✨ Kecantikan"],"Layouts guests can use":["宾客可使用的版面","Susun atur untuk tetamu"],"Untick the layouts you don't want to offer at this event. Tap Save, then print the QR sign again.":["取消勾选此活动不提供的版面。点击保存，然后重新打印二维码牌。","Nyahtanda susun atur yang tidak mahu ditawarkan. Ketik Simpan, kemudian cetak semula papan QR."],"💎 Face slim":["💎 瘦脸","💎 Muka Kurus"],
+"✨ Beauty":["✨ 美颜","✨ Kecantikan"],"Layouts guests can use":["宾客可使用的版面","Susun atur untuk tetamu"],"Untick the layouts you don't want to offer at this event. Tap Save, then print the QR sign again.":["取消勾选此活动不提供的版面。点击保存，然后重新打印二维码牌。","Nyahtanda susun atur yang tidak mahu ditawarkan. Ketik Simpan, kemudian cetak semula papan QR."],"🪞 Mirror: on":["🪞 镜像：开","🪞 Cermin: hidup"],"🪞 Mirror: off":["🪞 镜像：关","🪞 Cermin: mati"],"Front camera":["前置摄像头","Kamera depan"],"Mirror (like a mirror)":["镜像（像照镜子）","Cermin (seperti cermin)"],"Don't mirror (true to life)":["不镜像（真实效果）","Jangan cermin (seperti sebenar)"],"Mirror off: photos show as others see you":["镜像已关：照片与他人所见一致","Cermin mati: foto seperti orang lain nampak anda"],"Mirror on: like a mirror":["镜像已开：像照镜子","Cermin hidup: seperti cermin"],"💎 Face slim":["💎 瘦脸","💎 Muka Kurus"],
 "✨ Clean":["✨ 清透","✨ Bersih"],
 "🎞 Film":["🎞 胶片","🎞 Filem"],
 "⚫ B&W":["⚫ 黑白","⚫ Hitam putih"],
