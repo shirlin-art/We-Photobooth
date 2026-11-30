@@ -1,6 +1,6 @@
 {
-  "name": "Photobooth",
-  "short_name": "Photobooth",
+  "name": "We-Photobooth",
+  "short_name": "We-Photobooth",
   "description": "Take photos, decorate them, print and share.",
   "start_url": "./",
   "scope": "./",

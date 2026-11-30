@@ -1490,6 +1490,8 @@ window.qrcode=function(t,l){var d=[],q=null;return{addData:function(s){d.push(s)
   <div class="camfx"><label>💎 Face slim</label><input type="range" id="sLvl" min="0" max="100" step="5"><span id="sVal"></span></div>
   <details class="morefx"><summary>✨ More beauty</summary>
     <div class="camfx"><label>👁 Big eyes</label><input type="range" id="eLvl" min="0" max="100" step="5"><span id="eVal"></span></div>
+    <div class="camfx"><label>💋 Lip tint</label><input type="range" id="lpLvl" min="0" max="100" step="5"><span id="lpVal"></span></div>
+    <div class="camfx"><label>👃 Slim nose</label><input type="range" id="nsLvl" min="0" max="100" step="5"><span id="nsVal"></span></div>
     <div class="bstyles" id="bStyles"></div>
   </details>
   <div class="modes" id="modes">
@@ -1619,7 +1621,7 @@ window.qrcode=function(t,l){var d=[],q=null;return{addData:function(s){d.push(s)
   <p class="small-note">Print station: open this link on the laptop that is connected to the printer. It shows every new collage and prints it.</p>
   <div class="btnrow"><button class="btn alt small" id="hInstall">📲 Install as app</button></div>
   <div class="btnrow"><button class="btn alt small" id="hUpdate">🔄 Update app (clear old version)</button></div>
-  <p class="small-note">Version <b>25</b>. If this number is lower on your phone, tap the button above.</p>
+  <p class="small-note">Version <b>27</b>. If this number is lower on your phone, tap the button above.</p>
   <p class="small-note" id="installHelp"></p>
   <button class="btn small" data-close>Close</button>
 </div></div>
@@ -1786,7 +1788,7 @@ const TFONTS = [
 const TCOLORS = ["#ffffff","#222222","#c98f86","#b8935a","#e0457b","#2b6fd6","#3f8f5f","#ff9a2e","#f5d142","#9b5de5"];
 
 const state = {layout:null, raw:[], shots:[], frame:THEME, objs:[], sel:null, tab:"stickers", cat:"✍ Names", editText:null, tfont:0, tcolor:"#ffffff", gcolor:"#ffffff",
-  beauty:{on:true, level:60, slim:0, eyes:0, tone:0}, filter:"none"};
+  beauty:{on:true, level:60, slim:0, eyes:0, tone:0, lips:0, nose:0}, filter:"none"};
 
 /* ================= helpers ================= */
 function show(id){ document.querySelectorAll(".screen").forEach(s=>s.classList.toggle("active", s.id===id)); requestAnimationFrame(()=>{fitVF();fitStage();}); }
@@ -1824,7 +1826,7 @@ function buildLayouts(){
    skin-only smoothing (edges like eyes, brows and lips are protected), brighten, whiten, rosy glow */
 const BP=new Float32Array(3);
 const TONES=[[0,0,0],[2.5,-2,.14],[-1,4.5,.06],[-3.5,2.5,.05]];   /* natural, fair, rosy, warm: chroma-b, chroma-r, brightness */
-const BSTYLES=[["Natural",45,10,10,0],["Fresh",60,20,25,1],["Sweet",70,30,30,2],["Glam",85,50,45,1]];   /* name, beauty, slim, eyes, tone */
+const BSTYLES=[["Natural",45,10,10,0,0,0],["Fresh",60,20,25,1,15,15],["Sweet",70,30,30,2,30,20],["Glam",85,50,45,1,45,30]];   /* name, beauty, slim, eyes, tone, lips, nose */
 let BT=[0,0,0];
 function setTone(B){ const t=TONES[B.tone||0], k=.5+.5*B.level/100; BT=[t[0]*k,t[1]*k,t[2]*k]; }
 function beautyPx(r,g,b,t1r,t1g,t1b,t2r,t2g,t2b,L){
@@ -1846,7 +1848,7 @@ function beautyPx(r,g,b,t1r,t1g,t1b,t2r,t2g,t2b,L){
 }
 /* ---- face slim: pulls the cheeks and jaw inwards around the middle of the frame (where the camera guide puts the face).
    The same maths runs in the live preview shader. k = amount 0..1 */
-const FACE_DEF={cx:.5,cy:.5,rx:.36,ry:.34,conf:0};
+const FACE_DEF={cx:.5,cy:.5,rx:.36,ry:.34,ang:0,conf:0};
 /* ---- face finder: looks for the biggest patch of skin near the middle of a tiny copy of the video, so slim follows the face.
    Works on any phone, nothing to download. Returns {cx,cy,rx,ry,conf} in video coordinates (0..1, y downwards). */
 function findFace(d,W,H){
@@ -1862,42 +1864,46 @@ function findFace(d,W,H){
     for(let y=0,p=0;y<H;y++){ const v=(y+.5)/H, dy=(v-cy)/sy; for(let x=0;x<W;x++,p++){ const w=wt[p]; if(!w) continue;
       const u=(x+.5)/W, dx=(u-cx)/sx, g=Math.exp(-.5*(dx*dx+dy*dy)); const k=w*g; a+=k; mx+=k*u; my+=k*v; } }
     if(a<1e-6) return null; cx=mx/a; cy=my/a; sw=a; if(it<2){ sx=.26; sy=.26; } }
-  let a=0,vx=0,vy=0;
+  let a=0,sxx=0,syy=0,sxy=0;
   for(let y=0,p=0;y<H;y++){ const v=(y+.5)/H, dy=(v-cy)/.34; for(let x=0;x<W;x++,p++){ const w=wt[p]; if(!w) continue;
-    const u=(x+.5)/W, dx=(u-cx)/.34, g=Math.exp(-.5*(dx*dx+dy*dy)); if(dx*dx+dy*dy>4) continue; const k=w*g; a+=k; vx+=k*(u-cx)*(u-cx); vy+=k*(v-cy)*(v-cy); } }
-  if(a<1e-6) return null;
-  const rx=Math.max(.14,Math.min(.40,1.85*Math.sqrt(vx/a))), ry=Math.max(.14,Math.min(.40,1.85*Math.sqrt(vy/a)));
+    const u=(x+.5)/W, dx=(u-cx)/.34, g=Math.exp(-.5*(dx*dx+dy*dy)); if(dx*dx+dy*dy>4) continue; const k=w*g, ux=x+.5-cx*W, vy=y+.5-cy*H; a+=k; sxx+=k*ux*ux; syy+=k*vy*vy; sxy+=k*ux*vy; } }
+  if(a<1e-6) return null; sxx/=a; syy/=a; sxy/=a;
+  /* head tilt: direction of the long axis of the skin patch (only trusted when the patch is clearly longer than wide) */
+  const anis=Math.hypot(syy-sxx,2*sxy)/(sxx+syy+1e-6); let ang=.5*Math.atan2(2*sxy,syy-sxx); if(Math.abs(ang)>.75||syy<sxx) ang=0; ang*=Math.min(1,anis/.22)*1.45; ang=Math.max(-.75,Math.min(.75,ang));
+  const cs=Math.cos(ang), sn=Math.sin(ang), va=sxx*cs*cs-2*sxy*cs*sn+syy*sn*sn, vb=sxx*sn*sn+2*sxy*cs*sn+syy*cs*cs;
+  const rx=Math.max(.14,Math.min(.40,1.85*Math.sqrt(Math.max(va,0))/W)), ry=Math.max(.14,Math.min(.40,1.85*Math.sqrt(Math.max(vb,0))/H));
   const conf=Math.max(0,Math.min(1,(sw/(W*H))*14));
-  return {cx,cy:cy-.04*ry,rx,ry,conf};
+  return {cx,cy:cy-.04*ry,rx,ry,ang,conf};
 }
 const FACE={...FACE_DEF}; let faceT=0; const fcv=document.createElement("canvas"), fcx=fcv.getContext("2d",{willReadFrequently:true});
 function trackFace(){
   if(!stream||!vid.videoWidth||vid.readyState<2||document.hidden) return;
   const va=vid.videoWidth/vid.videoHeight, W=44, H=Math.max(8,Math.round(W/va)); fcv.width=W; fcv.height=H;
   try{ fcx.drawImage(vid,0,0,W,H); const f=findFace(fcx.getImageData(0,0,W,H).data,W,H), t=f?.35:.12, g=f||FACE_DEF;
-    ["cx","cy","rx","ry"].forEach(k=>{ FACE[k]+=(g[k]-FACE[k])*t; }); FACE.conf+=((f?f.conf:0)-FACE.conf)*.35; }catch(e){}
+    ["cx","cy","rx","ry","ang"].forEach(k=>{ FACE[k]+=((g[k]||0)-FACE[k])*t; }); FACE.conf+=((f?f.conf:0)-FACE.conf)*.35; }catch(e){}
 }
 setInterval(trackFace,110);
-function slimWarp(raw,k,e){
-  const F=raw._face||FACE_DEF, CX=F.cx, CY=F.cy, RX=F.rx, RY=F.ry, fk=(F===FACE_DEF?1:Math.max(.25,Math.min(1,.35+F.conf))); k*=fk; e*=fk;
+function slimWarp(raw,k,e,nz){
+  const F=raw._face||FACE_DEF, CX=F.cx, CY=F.cy, RX=F.rx, RY=F.ry, fk=(F===FACE_DEF?1:Math.max(.25,Math.min(1,.35+F.conf))); k*=fk; e*=fk; nz=(nz||0)*fk;
   const w=raw.width, h=raw.height, a=mkCanvas(w,h).getContext("2d",{willReadFrequently:true});
-  a.drawImage(raw,0,0); const src=a.getImageData(0,0,w,h), sd=src.data, out=a.createImageData(w,h), od=out.data, R=.34*RX, asp=w/h;
-  const eyes=[[CX-.46*RX,CY-.22*RY],[CX+.46*RX,CY-.22*RY]];
-  for(let y=0,i=0;y<h;y++){ const v0=y/h, dy=(v0-CY)/RY, jaw=(()=>{const t=Math.max(0,Math.min(1,(v0-(CY-.53*RY))/(.77*RY)));return .45+.55*t*t*(3-2*t);})();
+  a.drawImage(raw,0,0); const src=a.getImageData(0,0,w,h), sd=src.data, out=a.createImageData(w,h), od=out.data;
+  const cs=Math.cos(F.ang||0), sn=Math.sin(F.ang||0), A=RX*w, B=RY*h, Rp2=(.34*A)*(.34*A);   /* face frame: a across the face, b down the face */
+  for(let y=0,i=0;y<h;y++){
     for(let x=0;x<w;x++,i+=4){
-      let u=x/w, v=v0; const dx=(u-CX)/RX, r2=dx*dx+dy*dy;
-      if(k>0 && r2<1){ const f=(1-r2)*(1-r2); u=CX+(u-CX)*(1+.42*k*f*jaw); }
-      if(e>0) for(const [ex,ey] of eyes){ const px=(u-ex)/R, py=(v-ey)/(R*asp), rr=px*px+py*py; if(rr<1){ const f=(1-rr)*(1-rr), s=1-.38*e*f; u=ex+(u-ex)*s; v=ey+(v-ey)*s; } }
-      let sx=u*w, sy=v*h; sx=sx<0?0:sx>w-1.001?w-1.001:sx; sy=sy<0?0:sy>h-1.001?h-1.001:sy;
+      const px=x-CX*w, py=y-CY*h; let fa=(px*cs-py*sn)/A, fb=(px*sn+py*cs)/B; const r2=fa*fa+fb*fb;
+      if(k>0 && r2<1){ const f=(1-r2)*(1-r2), t=Math.max(0,Math.min(1,(fb+.53)/.77)), jaw=.45+.55*t*t*(3-2*t); fa*=1+.42*k*f*jaw; }
+      if(nz>0){ const da=fa/.26, db=(fb-.17)/.18, nr=da*da+db*db; if(nr<1){ const f=(1-nr)*(1-nr); fa*=1+.30*nz*f; } }
+      if(e>0) for(const sg of [-1,1]){ const ea=sg*.50, eb=-.22, dx=(fa-ea)*A, dy=(fb-eb)*B, rr=(dx*dx+dy*dy)/Rp2; if(rr<1){ const f=(1-rr)*(1-rr), s=1-.38*e*f; fa=ea+(fa-ea)*s; fb=eb+(fb-eb)*s; } }
+      const qa=fa*A, qb=fb*B; let sx=CX*w+qa*cs+qb*sn, sy=CY*h-qa*sn+qb*cs; sx=sx<0?0:sx>w-1.001?w-1.001:sx; sy=sy<0?0:sy>h-1.001?h-1.001:sy;
       const x0=sx|0, y0=sy|0, fx=sx-x0, fy=sy-y0, j=(y0*w+x0)*4, j2=j+w*4;
       for(let c=0;c<4;c++) od[i+c]=(sd[j+c]*(1-fx)+sd[j+4+c]*fx)*(1-fy)+(sd[j2+c]*(1-fx)+sd[j2+4+c]*fx)*fy;
     } }
   a.putImageData(out,0,0); return a.canvas;
 }
 function processShot(raw0){
-  const fx=state.filter, B=state.beauty, useB=B.on && B.level>0, slim=(B.slim||0)/100, eyes=(B.eyes||0)/100; setTone(B); if(!B.on) BT=[0,0,0];
-  if(!useB && fx==="none" && slim<=0 && eyes<=0) return raw0;
-  const raw = (slim>0||eyes>0) ? slimWarp(raw0,slim,eyes) : raw0;
+  const fx=state.filter, B=state.beauty, useB=B.on && B.level>0, slim=(B.slim||0)/100, eyes=(B.eyes||0)/100, nose=(B.nose||0)/100, lips=(B.lips||0)/100; setTone(B); if(!B.on) BT=[0,0,0];
+  if(!useB && fx==="none" && slim<=0 && eyes<=0 && nose<=0 && lips<=0) return raw0;
+  const raw = (slim>0||eyes>0||nose>0) ? slimWarp(raw0,slim,eyes,nose) : raw0;
   const w=raw.width, h=raw.height, c=mkCanvas(w,h), x=c.getContext("2d",{willReadFrequently:true});
   x.drawImage(raw,0,0);
   const img=x.getImageData(0,0,w,h), d=img.data; let b1=null, b2=null;
@@ -1907,12 +1913,16 @@ function processShot(raw0){
     const b=mkCanvas(w,h), bx=b.getContext("2d",{willReadFrequently:true}); bx.imageSmoothingQuality="high"; bx.drawImage(s,0,0,w,h);
     return bx.getImageData(0,0,w,h).data;
   };
-  if(useB){ b1=blurData(128); b2=blurData(64); }
+  if(useB){ b1=blurData(128); b2=blurData(64); } else if(lips>0){ b1=blurData(128); }
+  const LF=raw0._face||FACE_DEF, lfk=(LF===FACE_DEF?1:Math.max(.25,Math.min(1,.35+LF.conf))), LP=lips*lfk, lcs=Math.cos(LF.ang||0), lsn=Math.sin(LF.ang||0), lA=LF.rx*w, lB=LF.ry*h;
   const L=B.level/100, vigR=Math.hypot(w/2,h/2);
   for(let yy=0,i=0; yy<h; yy++){
     for(let xx=0; xx<w; xx++, i+=4){
       let r=d[i], g=d[i+1], b=d[i+2];
       if(useB){ beautyPx(r,g,b,b1[i],b1[i+1],b1[i+2],b2[i],b2[i+1],b2[i+2],L); r=BP[0]; g=BP[1]; b=BP[2]; }
+      if(LP>0){ const lpx=xx-LF.cx*w, lpy=yy-LF.cy*h, lx=((lpx*lcs-lpy*lsn)/lA)/.34, ly=(((lpx*lsn+lpy*lcs)/lB)-.47)/.13, lr=lx*lx+ly*ly;
+        if(lr<1){ const Yp=.299*r+.587*g+.114*b, YTp=.299*b1[i]+.587*b1[i+1]+.114*b1[i+2], t=Math.max(0,Math.min(1,(4-(Yp-YTp))/14)), dk=t*t*(3-2*t), ew=Math.min(1,(1-lr)/.55), lm=ew*ew*(3-2*ew)*(.3+.7*dk);
+          r+=1.402*30*LP*lm-8*LP*lm; g+=-.714136*30*LP*lm-.344136*4*LP*lm-8*LP*lm; b+=1.772*4*LP*lm-8*LP*lm; } }
       if(fx==="ccd"){
         const lum=.299*r+.587*g+.114*b, t=lum/255;
         r=lum+(r-lum)*1.25; g=lum+(g-lum)*1.18; b=lum+(b-lum)*1.25;
@@ -1959,9 +1969,9 @@ function previewFx(){
   document.querySelectorAll("#modes button").forEach(b=>b.classList.toggle("on",b.dataset.m===m));
   const mf = m==="ccd" ? "contrast(1.12) saturate(1.25) brightness(1.05)" : m==="film" ? "sepia(.22) contrast(.95) saturate(.88) brightness(1.03)" : m==="bw" ? "grayscale(1) contrast(1.12)" : "";
   vid.style.filter = mf || "none"; pv.style.filter = mf || "none"; pvgl.style.filter = mf || "none";
-  const show = ((B.on && B.level>0) || B.slim>0 || B.eyes>0) && pvReady;
+  const show = ((B.on && B.level>0) || B.slim>0 || B.eyes>0 || B.lips>0 || B.nose>0) && pvReady;
   pvgl.style.display = (show && pvGL) ? "block" : "none"; pv.style.display = (show && !pvGL) ? "block" : "none";
-  $("#bOn").checked=B.on; $("#bLvl").value=B.level; $("#bVal").textContent=B.on?B.level+"%":"off"; $("#bLvl").disabled=!B.on; $("#sLvl").value=B.slim||0; $("#sVal").textContent=B.slim>0?B.slim+"%":"off"; $("#eLvl").value=B.eyes||0; $("#eVal").textContent=B.eyes>0?B.eyes+"%":"off"; document.querySelectorAll("#bStyles button").forEach(b=>b.classList.toggle("on",b.dataset.s===styleOf(B)));
+  $("#bOn").checked=B.on; $("#bLvl").value=B.level; $("#bVal").textContent=B.on?B.level+"%":"off"; $("#bLvl").disabled=!B.on; $("#sLvl").value=B.slim||0; $("#sVal").textContent=B.slim>0?B.slim+"%":"off"; $("#eLvl").value=B.eyes||0; $("#eVal").textContent=B.eyes>0?B.eyes+"%":"off"; $("#lpLvl").value=B.lips||0; $("#lpVal").textContent=B.lips>0?B.lips+"%":"off"; $("#nsLvl").value=B.nose||0; $("#nsVal").textContent=B.nose>0?B.nose+"%":"off"; document.querySelectorAll("#bStyles button").forEach(b=>b.classList.toggle("on",b.dataset.s===styleOf(B)));
   $("#hudStamp").textContent=stampText();
   $("#hudNum").textContent="▶ "+(Math.min((state.shots.filter(Boolean).length)+1, 99))+"A";
 }
@@ -1997,13 +2007,16 @@ function pvLoop(ts){
 /* ---- GPU version of the preview (WebGL): same maths as beautyPx, but at full screen sharpness ---- */
 const GL_VS="attribute vec2 p;varying vec2 vUv;void main(){vUv=p*.5+.5;gl_Position=vec4(p,0.,1.);}";
 const GL_COPY="precision mediump float;varying vec2 vUv;uniform sampler2D uT;uniform vec4 uCrop;void main(){gl_FragColor=texture2D(uT,vUv*uCrop.zw+uCrop.xy);}";
-const GL_BEAUTY=`precision highp float;varying vec2 vUv;uniform sampler2D uVid,uB1,uB2;uniform vec4 uCrop,uF;uniform vec3 uTn;uniform float uL,uS,uE,uA;
+const GL_BEAUTY=`precision highp float;varying vec2 vUv;uniform sampler2D uVid,uB1,uB2;uniform vec4 uCrop,uF;uniform vec3 uTn;uniform float uL,uS,uE,uA,uLp,uN,uAng;
 void main(){
-  vec2 q=vUv; vec2 d=vec2((q.x-uF.x)/uF.z,((1.-q.y)-uF.y)/uF.w); float r2=d.x*d.x+d.y*d.y;
-  if(r2<1.){ float f=(1.-r2)*(1.-r2); float jaw=.45+.55*smoothstep(uF.y-.53*uF.w,uF.y+.24*uF.w,1.-q.y); q.x=uF.x+(q.x-uF.x)*(1.+.42*uS*f*jaw); }
-  if(uE>0.){ float R=.34*uF.z; for(int i=0;i<2;i++){ float sg=i==0?-1.:1.; vec2 ec=vec2(uF.x+sg*.46*uF.z,uF.y-.22*uF.w);
-      vec2 e=vec2((q.x-ec.x)/R,((1.-q.y)-ec.y)/(R*uA)); float rr=dot(e,e);
-      if(rr<1.){ float f=(1.-rr)*(1.-rr); float s=1.-.38*uE*f; vec2 c0=vec2(ec.x,1.-ec.y); q=c0+(q-c0)*s; } } }
+  vec2 q=vUv; float cs=cos(uAng), sn=sin(uAng); vec2 rd=vec2(uF.z*uA,uF.w);
+  vec2 p=vec2((q.x-uF.x)*uA,(1.-q.y)-uF.y); vec2 ab=vec2(p.x*cs-p.y*sn,p.x*sn+p.y*cs)/rd;
+  float r2=dot(ab,ab);
+  if(uS>0.&&r2<1.){ float f=(1.-r2)*(1.-r2); float jaw=.45+.55*smoothstep(-.53,.24,ab.y); ab.x*=1.+.42*uS*f*jaw; }
+  if(uN>0.){ vec2 d=vec2(ab.x/.26,(ab.y-.17)/.18); float nr=dot(d,d); if(nr<1.){ float f=(1.-nr)*(1.-nr); ab.x*=1.+.30*uN*f; } }
+  if(uE>0.){ for(int i=0;i<2;i++){ float sg=i==0?-1.:1.; vec2 ec=vec2(sg*.50,-.22); vec2 dd=(ab-ec)*rd; float er=dot(dd,dd)/(.1156*rd.x*rd.x);
+      if(er<1.){ float f=(1.-er)*(1.-er); float s=1.-.38*uE*f; ab=ec+(ab-ec)*s; } } }
+  { vec2 pp=ab*rd; p=vec2(pp.x*cs+pp.y*sn,-pp.x*sn+pp.y*cs); q=vec2(uF.x+p.x/uA,1.-(uF.y+p.y)); }
   vec3 c=texture2D(uVid,q*uCrop.zw+uCrop.xy).rgb*255.;
   vec3 t=texture2D(uB1,q).rgb*255.*.7+texture2D(uB2,q).rgb*255.*.3;
   float L=uL, Y=dot(c,vec3(.299,.587,.114)), cb=-.168736*c.r-.331264*c.g+.5*c.b, cr=.5*c.r-.418688*c.g-.081312*c.b;
@@ -2014,6 +2027,8 @@ void main(){
   float y=Y+(YT-Y)*kY; y+=.38*L*(Y-YT)*(1.-.75*skin);
   float cB=cb+(cbT-cb)*kC+3.5*L*skin+uTn.x*skin, cR=cr+(crT-cr)*kC+2.5*L*skin+uTn.y*skin;
   if(cr>40. && skin<.6) cR*=1.+.28*L;
+  if(uLp>0.){ vec2 lp=vec2((q.x-uF.x)*uA,(1.-q.y)-uF.y); vec2 lab=vec2(lp.x*cs-lp.y*sn,lp.x*sn+lp.y*cs)/rd; vec2 ml=vec2(lab.x/.34,(lab.y-.47)/.13); float lr=dot(ml,ml);
+    if(lr<1.){ float ew=smoothstep(0.,.55,1.-lr), lm=ew*(.3+.7*smoothstep(4.,-10.,Y-YT)); cR+=30.*uLp*lm; cB+=4.*uLp*lm; y-=8.*uLp*lm; } }
   y=255.*pow(max(y,0.)/255.,1.-.32*L*(.4+.6*skin))+18.*L*skin;
   y+=(min(255.,YT*1.12+12.)-y)*.10*L*skin+uTn.z*26.*skin;
   vec3 o=vec3(y+1.402*cR,y-.344136*cB-.714136*cR,y+1.772*cB);
@@ -2057,14 +2072,14 @@ function glFrame(){
   gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D,G.fbo[2].t); gl.uniform1i(U("uB1"),1);
   gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D,G.fbo[3].t); gl.uniform1i(U("uB2"),2);
   gl.uniform4f(U("uCrop"),...crop); gl.uniform1f(U("uL"),B.on?B.level/100:0); { const cropx=crop[0],cropy=crop[1],cw_=crop[2],ch_=crop[3], F=FACE, fm=mirrorOn()?1:0;
-    gl.uniform4f(U("uF"),(F.cx-cropx)/cw_,(F.cy-cropy)/ch_,F.rx/cw_,F.ry/ch_); const fk=Math.max(.25,Math.min(1,.35+F.conf)); gl.uniform1f(U("uS"),(B.slim||0)/100*fk); gl.uniform1f(U("uE"),(B.eyes||0)/100*fk); gl.uniform1f(U("uA"),cw/ch);
+    gl.uniform4f(U("uF"),(F.cx-cropx)/cw_,(F.cy-cropy)/ch_,F.rx/cw_,F.ry/ch_); const fk=Math.max(.25,Math.min(1,.35+F.conf)); gl.uniform1f(U("uS"),(B.slim||0)/100*fk); gl.uniform1f(U("uE"),(B.eyes||0)/100*fk); gl.uniform1f(U("uA"),cw/ch); gl.uniform1f(U("uAng"),F.ang||0); gl.uniform1f(U("uLp"),(B.lips||0)/100*fk); gl.uniform1f(U("uN"),(B.nose||0)/100*fk);
     setTone(B); gl.uniform3f(U("uTn"),B.on?BT[0]:0,B.on?BT[1]:0,B.on?BT[2]:0); } gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
   gl.activeTexture(gl.TEXTURE0); return true;
 }
 function glLoop(){
   if(!stream){ pvRun=false; pvReady=false; pvgl.style.display="none"; return; }
   requestAnimationFrame(glLoop);
-  const B=state.beauty; if((!B.on || B.level<=0) && !(B.slim>0) && !(B.eyes>0)) return;
+  const B=state.beauty; if((!B.on || B.level<=0) && !(B.slim>0) && !(B.eyes>0) && !(B.lips>0) && !(B.nose>0)) return;
   let ok=false; try{ ok=glFrame(); }catch(e){ pvGL=null; pvRun=false; pvReady=false; startPv(); return; }   // GPU problem: fall back to the CPU preview
   if(ok && !pvReady){ pvReady=true; previewFx(); }
 }
@@ -2129,8 +2144,10 @@ $("#bOn").onchange = e => { state.beauty.on=e.target.checked; previewFx(); };
 $("#bLvl").oninput = e => { state.beauty.level=+e.target.value; previewFx(); };
 $("#sLvl").oninput = e => { state.beauty.slim=+e.target.value; previewFx(); };
 $("#eLvl").oninput = e => { state.beauty.eyes=+e.target.value; previewFx(); };
-const styleOf = B => { const m=BSTYLES.find(x=>B.on&&x[1]===B.level&&x[2]===(B.slim||0)&&x[3]===(B.eyes||0)&&x[4]===(B.tone||0)); return m?m[0]:""; };
-BSTYLES.forEach(([n,l,sl,ey,tn])=>{ const b=document.createElement("button"); b.type="button"; b.dataset.s=n; b.textContent=n; b.onclick=()=>{ Object.assign(state.beauty,{on:true,level:l,slim:sl,eyes:ey,tone:tn}); previewFx(); }; $("#bStyles").append(b); });
+$("#lpLvl").oninput = e => { state.beauty.lips=+e.target.value; previewFx(); };
+$("#nsLvl").oninput = e => { state.beauty.nose=+e.target.value; previewFx(); };
+const styleOf = B => { const m=BSTYLES.find(x=>B.on&&x[1]===B.level&&x[2]===(B.slim||0)&&x[3]===(B.eyes||0)&&x[4]===(B.tone||0)&&x[5]===(B.lips||0)&&x[6]===(B.nose||0)); return m?m[0]:""; };
+BSTYLES.forEach(([n,l,sl,ey,tn,lp,ns])=>{ const b=document.createElement("button"); b.type="button"; b.dataset.s=n; b.textContent=n; b.onclick=()=>{ Object.assign(state.beauty,{on:true,level:l,slim:sl,eyes:ey,tone:tn,lips:lp,nose:ns}); previewFx(); }; $("#bStyles").append(b); });
 $("#flip").onclick = () => { facing = facing==="user" ? "environment" : "user"; startCam(); };
 $("#mirBtn").onclick = () => { cfg.mir = cfg.mir==="0" ? "" : "0"; saveCfg(); applyMirror(); const h=$("#hMir"); if(h) h.value=cfg.mir; toast(cfg.mir==="0"?"Mirror off: photos show as others see you":"Mirror on: like a mirror"); };
 $("#camBack").onclick = () => {
@@ -2149,7 +2166,7 @@ function capture(i){
   let w=vid.videoWidth, h=vid.videoHeight; const k=Math.min(1,1600/Math.max(w,h));
   const c=mkCanvas(Math.round(w*k),Math.round(h*k)), x=c.getContext("2d");
   if(mirrorOn()){ x.translate(c.width,0); x.scale(-1,1); }
-  x.drawImage(vid,0,0,c.width,c.height); c._face={cx:mirrorOn()?1-FACE.cx:FACE.cx,cy:FACE.cy,rx:FACE.rx,ry:FACE.ry,conf:FACE.conf}; setShot(i,c);
+  x.drawImage(vid,0,0,c.width,c.height); c._face={cx:mirrorOn()?1-FACE.cx:FACE.cx,cy:FACE.cy,rx:FACE.rx,ry:FACE.ry,ang:mirrorOn()?-FACE.ang:FACE.ang,conf:FACE.conf}; setShot(i,c);
 }
 function flash(){ const f=$("#flash"); f.classList.remove("go"); void f.offsetWidth; f.classList.add("go"); }
 
@@ -2482,13 +2499,17 @@ function renderTabs(){
     const ev=document.createElement("span"); ev.textContent=(B.eyes>0)?B.eyes+"%":"off";
     eg.oninput=()=>{ ev.textContent=eg.value>0?eg.value+"%":"off"; }; eg.onchange=()=>{ B.eyes=+eg.value; applyPhotoFx(); };
     r1e.append(labE,eg,ev);
+    const mkSl=(label,key)=>{ const r=document.createElement("div"); r.className="sliderrow"; const lb=document.createElement("label"); lb.textContent=label;
+      const g=document.createElement("input"); g.type="range"; g.min=0; g.max=100; g.step=5; g.value=B[key]||0; const v=document.createElement("span"); v.textContent=B[key]>0?B[key]+"%":"off";
+      g.oninput=()=>{ v.textContent=g.value>0?g.value+"%":"off"; }; g.onchange=()=>{ B[key]=+g.value; applyPhotoFx(); }; r.append(lb,g,v); return r; };
+    const r1l=mkSl("💋 Lip tint","lips"), r1n=mkSl("👃 Slim nose","nose");
     const rst=document.createElement("div"); rst.className="row";
-    BSTYLES.forEach(([n,l,sl,ey,tn])=>{ const b=document.createElement("button"); b.className="chip"+(styleOf(B)===n?" on":""); b.textContent=n; b.onclick=()=>{ Object.assign(B,{on:true,level:l,slim:sl,eyes:ey,tone:tn}); renderTabs(); applyPhotoFx(); }; rst.append(b); });
+    BSTYLES.forEach(([n,l,sl,ey,tn,lp,ns])=>{ const b=document.createElement("button"); b.className="chip"+(styleOf(B)===n?" on":""); b.textContent=n; b.onclick=()=>{ Object.assign(B,{on:true,level:l,slim:sl,eyes:ey,tone:tn,lips:lp,nose:ns}); renderTabs(); applyPhotoFx(); }; rst.append(b); });
     const t=document.createElement("div"); t.className="ghead"; t.style.marginTop="10px"; t.textContent="Photo look";
     const r2=document.createElement("div"); r2.className="row";
     [["none","Natural"],["ccd","CCD 📟"],["film","Film 🎞"],["retro","Retro 📼"],["bw","B&W"],["warm","Warm"],["soft","Soft"]].forEach(([k,n])=>{
       const b=document.createElement("button"); b.className="chip"+(state.filter===k?" on":""); b.textContent=n; b.onclick=()=>{ state.filter=k; renderTabs(); applyPhotoFx(); }; r2.append(b); });
-    body.append(r1,r1s,r1e,rst,t,r2);
+    body.append(r1,r1s,r1e,r1l,r1n,rst,t,r2);
   }
   if(state.tab==="stickers") body.scrollTop=keep;
 }
@@ -2648,7 +2669,7 @@ function startEject(){
 }
 $("#againBtn").onclick = () => {
   state.layout=null; state.raw=[]; state.shots=[]; state.objs=[]; state.sel=null; state.editText=null; state.logoGone=false; lastUploadKey="";
-  state.filter="none"; state.frame=THEME; state.beauty={on:true,level:60,slim:0,eyes:0,tone:0}; show("sWelcome");
+  state.filter="none"; state.frame=THEME; state.beauty={on:true,level:60,slim:0,eyes:0,tone:0,lips:0,nose:0}; show("sWelcome");
 };
 
 const isStandalone = () => matchMedia("(display-mode: standalone)").matches || navigator.standalone;
