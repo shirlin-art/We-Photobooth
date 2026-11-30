@@ -1621,7 +1621,7 @@ window.qrcode=function(t,l){var d=[],q=null;return{addData:function(s){d.push(s)
   <p class="small-note">Print station: open this link on the laptop that is connected to the printer. It shows every new collage and prints it.</p>
   <div class="btnrow"><button class="btn alt small" id="hInstall">📲 Install as app</button></div>
   <div class="btnrow"><button class="btn alt small" id="hUpdate">🔄 Update app (clear old version)</button></div>
-  <p class="small-note">Version <b>27</b>. If this number is lower on your phone, tap the button above.</p>
+  <p class="small-note">Version <b>28</b>. If this number is lower on your phone, tap the button above.</p>
   <p class="small-note" id="installHelp"></p>
   <button class="btn small" data-close>Close</button>
 </div></div>
@@ -1848,13 +1848,15 @@ function beautyPx(r,g,b,t1r,t1g,t1b,t2r,t2g,t2b,L){
 }
 /* ---- face slim: pulls the cheeks and jaw inwards around the middle of the frame (where the camera guide puts the face).
    The same maths runs in the live preview shader. k = amount 0..1 */
-const FACE_DEF={cx:.5,cy:.5,rx:.36,ry:.34,ang:0,conf:0};
+/* feature table, in face-frame units: eye x, eye y, eye bulge radius, nose y, nose half-width, nose half-height, mouth y, mouth half-width, mouth half-height */
+const FEAT_DEF=[.5,-.22,.34,.17,.26,.18,.47,.34,.13], FEAT_EYE=[.45,-.38,.25,.12,.34,.20,.49,.30,.10];
+const FACE_DEF={cx:.5,cy:.5,rx:.36,ry:.34,ang:0,conf:0,fe:FEAT_DEF};
 /* ---- face finder: looks for the biggest patch of skin near the middle of a tiny copy of the video, so slim follows the face.
    Works on any phone, nothing to download. Returns {cx,cy,rx,ry,conf} in video coordinates (0..1, y downwards). */
 function findFace(d,W,H){
-  const wt=new Float32Array(W*H); let tot=0;
+  const wt=new Float32Array(W*H), yy_=new Float32Array(W*H); let tot=0;
   for(let y=0,i=0,p=0;y<H;y++) for(let x=0;x<W;x++,i+=4,p++){
-    const r=d[i],g=d[i+1],b=d[i+2], Y=.299*r+.587*g+.114*b; if(Y<45||Y>248) continue;
+    const r=d[i],g=d[i+1],b=d[i+2], Y=.299*r+.587*g+.114*b; yy_[p]=Y; if(Y<45||Y>248) continue;
     const cb=-.168736*r-.331264*g+.5*b, cr=.5*r-.418688*g-.081312*b, a=(cb+24)/26, c=(cr-24)/22;
     let e=1.35-(a*a+c*c); e=e<0?0:e>1?1:e; wt[p]=e*e; tot+=e*e; }
   if(tot<W*H*.012) return null;
@@ -1873,27 +1875,51 @@ function findFace(d,W,H){
   const cs=Math.cos(ang), sn=Math.sin(ang), va=sxx*cs*cs-2*sxy*cs*sn+syy*sn*sn, vb=sxx*sn*sn+2*sxy*cs*sn+syy*cs*cs;
   const rx=Math.max(.14,Math.min(.40,1.85*Math.sqrt(Math.max(va,0))/W)), ry=Math.max(.14,Math.min(.40,1.85*Math.sqrt(Math.max(vb,0))/H));
   const conf=Math.max(0,Math.min(1,(sw/(W*H))*14));
-  return {cx,cy:cy-.04*ry,rx,ry,ang,conf};
+  const base={cx,cy:cy-.04*ry,rx,ry,ang,conf,fe:FEAT_DEF}, eyes=findEyes(yy_,wt,W,H,cx,cy,rx,ry);
+  if(!eyes) return base;
+  /* rebuild the face frame from the eyes: x axis along the eye line, d = eye distance (in pixels) */
+  const dxp=(eyes[1][0]-eyes[0][0])*W, dyp=(eyes[1][1]-eyes[0][1])*H, ed=Math.hypot(dxp,dyp), a2=Math.atan2(-dyp,dxp), c2=Math.cos(a2), s2=Math.sin(a2);
+  const mx=(eyes[0][0]+eyes[1][0])/2*W, my=(eyes[0][1]+eyes[1][1])/2*H, off=.55*ed;       /* face centre sits .55 d below the eyes */
+  return {cx:(mx+off*s2)/W, cy:(my+off*c2)/H, rx:Math.min(.45,1.1*ed/W), ry:Math.min(.45,1.45*ed/H), ang:Math.max(-.75,Math.min(.75,a2)), conf:1, fe:FEAT_EYE};
 }
-const FACE={...FACE_DEF}; let faceT=0; const fcv=document.createElement("canvas"), fcx=fcv.getContext("2d",{willReadFrequently:true});
+/* eyes = the strongest pair of small dark spots (pupils and lashes) with skin all around them, about the right distance apart */
+function findEyes(Y,wt,W,H,cx,cy,rx,ry){
+  const integ=(arr)=>{ const I=new Float32Array((W+1)*(H+1)); for(let y=0;y<H;y++){ let row=0; for(let x=0;x<W;x++){ row+=arr[y*W+x]; I[(y+1)*(W+1)+x+1]=I[y*(W+1)+x+1]+row; } } return I; };
+  const IY=integ(Y), IW=integ(wt), box=(I,x,y,r)=>{ const x0=Math.max(0,x-r), x1=Math.min(W,x+r+1), y0=Math.max(0,y-r), y1=Math.min(H,y+r+1); return (I[y1*(W+1)+x1]-I[y0*(W+1)+x1]-I[y1*(W+1)+x0]+I[y0*(W+1)+x0])/((x1-x0)*(y1-y0)); };
+  const r1=Math.max(3,Math.round(W*.075)), r2=Math.round(r1*1.8), rxp=rx*W, cand=[];
+  const xa=Math.max(1,Math.floor((cx-1.2*rx)*W)), xb=Math.min(W-2,Math.ceil((cx+1.2*rx)*W)), ya=Math.max(1,Math.floor((cy-1.15*ry)*H)), yb=Math.min(H-2,Math.ceil(cy*H));
+  for(let y=ya;y<=yb;y++) for(let x=xa;x<=xb;x++){
+    const dk=box(IY,x,y,r1)-Y[y*W+x]; if(dk<9) continue; if(box(IW,x,y,r2)<.3) continue;
+    if(dk<Y[(y-1)*W+x]*0 ) continue; cand.push([x,y,dk]); }
+  cand.sort((a,b)=>b[2]-a[2]); const keep=[]; const nms=Math.max(2,r1*.9);
+  for(const c of cand){ if(keep.length>=9) break; if(keep.every(k=>Math.hypot(k[0]-c[0],k[1]-c[1])>nms)) keep.push(c); }
+  let best=null, bs=0;
+  for(let i=0;i<keep.length;i++) for(let j=i+1;j<keep.length;j++){
+    let A=keep[i], B=keep[j]; if(A[0]>B[0]){ const t=A; A=B; B=t; }
+    const dx=B[0]-A[0], dy=B[1]-A[1], d=Math.hypot(dx,dy); if(d<.5*rxp||d>1.5*rxp||Math.abs(Math.atan2(dy,dx))>.65) continue;
+    const ratio=A[2]/B[2]; if(ratio<.33||ratio>3) continue;
+    const sc=(A[2]+B[2])*(1-.6*Math.abs(Math.log(d/(.95*rxp)))); if(sc>bs){ bs=sc; best=[[(A[0]+.5)/W,(A[1]+.5)/H],[(B[0]+.5)/W,(B[1]+.5)/H]]; } }
+  return bs>24?best:null;
+}
+const FACE={...FACE_DEF,fe:FEAT_DEF.slice()}; let faceT=0; const fcv=document.createElement("canvas"), fcx=fcv.getContext("2d",{willReadFrequently:true});
 function trackFace(){
   if(!stream||!vid.videoWidth||vid.readyState<2||document.hidden) return;
-  const va=vid.videoWidth/vid.videoHeight, W=44, H=Math.max(8,Math.round(W/va)); fcv.width=W; fcv.height=H;
+  const va=vid.videoWidth/vid.videoHeight, W=96, H=Math.max(8,Math.round(W/va)); fcv.width=W; fcv.height=H;
   try{ fcx.drawImage(vid,0,0,W,H); const f=findFace(fcx.getImageData(0,0,W,H).data,W,H), t=f?.35:.12, g=f||FACE_DEF;
-    ["cx","cy","rx","ry","ang"].forEach(k=>{ FACE[k]+=((g[k]||0)-FACE[k])*t; }); FACE.conf+=((f?f.conf:0)-FACE.conf)*.35; }catch(e){}
+    ["cx","cy","rx","ry","ang"].forEach(k=>{ FACE[k]+=((g[k]||0)-FACE[k])*t; }); FACE.fe=FACE.fe.map((v,i)=>v+(g.fe[i]-v)*t); FACE.conf+=((f?f.conf:0)-FACE.conf)*.35; }catch(e){}
 }
 setInterval(trackFace,110);
 function slimWarp(raw,k,e,nz){
   const F=raw._face||FACE_DEF, CX=F.cx, CY=F.cy, RX=F.rx, RY=F.ry, fk=(F===FACE_DEF?1:Math.max(.25,Math.min(1,.35+F.conf))); k*=fk; e*=fk; nz=(nz||0)*fk;
   const w=raw.width, h=raw.height, a=mkCanvas(w,h).getContext("2d",{willReadFrequently:true});
   a.drawImage(raw,0,0); const src=a.getImageData(0,0,w,h), sd=src.data, out=a.createImageData(w,h), od=out.data;
-  const cs=Math.cos(F.ang||0), sn=Math.sin(F.ang||0), A=RX*w, B=RY*h, Rp2=(.34*A)*(.34*A);   /* face frame: a across the face, b down the face */
+  const fe=F.fe||FEAT_DEF, cs=Math.cos(F.ang||0), sn=Math.sin(F.ang||0), A=RX*w, B=RY*h, Rp2=(fe[2]*A)*(fe[2]*A);   /* face frame: a across the face, b down the face */
   for(let y=0,i=0;y<h;y++){
     for(let x=0;x<w;x++,i+=4){
       const px=x-CX*w, py=y-CY*h; let fa=(px*cs-py*sn)/A, fb=(px*sn+py*cs)/B; const r2=fa*fa+fb*fb;
       if(k>0 && r2<1){ const f=(1-r2)*(1-r2), t=Math.max(0,Math.min(1,(fb+.53)/.77)), jaw=.45+.55*t*t*(3-2*t); fa*=1+.42*k*f*jaw; }
-      if(nz>0){ const da=fa/.26, db=(fb-.17)/.18, nr=da*da+db*db; if(nr<1){ const f=(1-nr)*(1-nr); fa*=1+.30*nz*f; } }
-      if(e>0) for(const sg of [-1,1]){ const ea=sg*.50, eb=-.22, dx=(fa-ea)*A, dy=(fb-eb)*B, rr=(dx*dx+dy*dy)/Rp2; if(rr<1){ const f=(1-rr)*(1-rr), s=1-.38*e*f; fa=ea+(fa-ea)*s; fb=eb+(fb-eb)*s; } }
+      if(nz>0){ const da=fa/fe[4], db=(fb-fe[3])/fe[5], nr=da*da+db*db; if(nr<1){ const f=(1-nr)*(1-nr); fa*=1+.55*nz*f; } }
+      if(e>0) for(const sg of [-1,1]){ const ea=sg*fe[0], eb=fe[1], dx=(fa-ea)*A, dy=(fb-eb)*B, rr=(dx*dx+dy*dy)/Rp2; if(rr<1){ const f=(1-rr)*(1-rr), s=1-.30*e*f; fa=ea+(fa-ea)*s; fb=eb+(fb-eb)*s; } }
       const qa=fa*A, qb=fb*B; let sx=CX*w+qa*cs+qb*sn, sy=CY*h-qa*sn+qb*cs; sx=sx<0?0:sx>w-1.001?w-1.001:sx; sy=sy<0?0:sy>h-1.001?h-1.001:sy;
       const x0=sx|0, y0=sy|0, fx=sx-x0, fy=sy-y0, j=(y0*w+x0)*4, j2=j+w*4;
       for(let c=0;c<4;c++) od[i+c]=(sd[j+c]*(1-fx)+sd[j+4+c]*fx)*(1-fy)+(sd[j2+c]*(1-fx)+sd[j2+4+c]*fx)*fy;
@@ -1914,13 +1940,13 @@ function processShot(raw0){
     return bx.getImageData(0,0,w,h).data;
   };
   if(useB){ b1=blurData(128); b2=blurData(64); } else if(lips>0){ b1=blurData(128); }
-  const LF=raw0._face||FACE_DEF, lfk=(LF===FACE_DEF?1:Math.max(.25,Math.min(1,.35+LF.conf))), LP=lips*lfk, lcs=Math.cos(LF.ang||0), lsn=Math.sin(LF.ang||0), lA=LF.rx*w, lB=LF.ry*h;
+  const LF=raw0._face||FACE_DEF, lfk=(LF===FACE_DEF?1:Math.max(.25,Math.min(1,.35+LF.conf))), LP=lips*lfk, lcs=Math.cos(LF.ang||0), lsn=Math.sin(LF.ang||0), lA=LF.rx*w, lB=LF.ry*h, lfe=LF.fe||FEAT_DEF;
   const L=B.level/100, vigR=Math.hypot(w/2,h/2);
   for(let yy=0,i=0; yy<h; yy++){
     for(let xx=0; xx<w; xx++, i+=4){
       let r=d[i], g=d[i+1], b=d[i+2];
       if(useB){ beautyPx(r,g,b,b1[i],b1[i+1],b1[i+2],b2[i],b2[i+1],b2[i+2],L); r=BP[0]; g=BP[1]; b=BP[2]; }
-      if(LP>0){ const lpx=xx-LF.cx*w, lpy=yy-LF.cy*h, lx=((lpx*lcs-lpy*lsn)/lA)/.34, ly=(((lpx*lsn+lpy*lcs)/lB)-.47)/.13, lr=lx*lx+ly*ly;
+      if(LP>0){ const lpx=xx-LF.cx*w, lpy=yy-LF.cy*h, lx=((lpx*lcs-lpy*lsn)/lA)/lfe[7], ly=(((lpx*lsn+lpy*lcs)/lB)-lfe[6])/lfe[8], lr=lx*lx+ly*ly;
         if(lr<1){ const Yp=.299*r+.587*g+.114*b, YTp=.299*b1[i]+.587*b1[i+1]+.114*b1[i+2], t=Math.max(0,Math.min(1,(4-(Yp-YTp))/14)), dk=t*t*(3-2*t), ew=Math.min(1,(1-lr)/.55), lm=ew*ew*(3-2*ew)*(.3+.7*dk);
           r+=1.402*30*LP*lm-8*LP*lm; g+=-.714136*30*LP*lm-.344136*4*LP*lm-8*LP*lm; b+=1.772*4*LP*lm-8*LP*lm; } }
       if(fx==="ccd"){
@@ -2007,15 +2033,15 @@ function pvLoop(ts){
 /* ---- GPU version of the preview (WebGL): same maths as beautyPx, but at full screen sharpness ---- */
 const GL_VS="attribute vec2 p;varying vec2 vUv;void main(){vUv=p*.5+.5;gl_Position=vec4(p,0.,1.);}";
 const GL_COPY="precision mediump float;varying vec2 vUv;uniform sampler2D uT;uniform vec4 uCrop;void main(){gl_FragColor=texture2D(uT,vUv*uCrop.zw+uCrop.xy);}";
-const GL_BEAUTY=`precision highp float;varying vec2 vUv;uniform sampler2D uVid,uB1,uB2;uniform vec4 uCrop,uF;uniform vec3 uTn;uniform float uL,uS,uE,uA,uLp,uN,uAng;
+const GL_BEAUTY=`precision highp float;varying vec2 vUv;uniform sampler2D uVid,uB1,uB2;uniform vec4 uCrop,uF;uniform vec3 uTn;uniform vec4 uFa,uFb;uniform vec2 uFc;uniform float uL,uS,uE,uA,uLp,uN,uAng;
 void main(){
   vec2 q=vUv; float cs=cos(uAng), sn=sin(uAng); vec2 rd=vec2(uF.z*uA,uF.w);
   vec2 p=vec2((q.x-uF.x)*uA,(1.-q.y)-uF.y); vec2 ab=vec2(p.x*cs-p.y*sn,p.x*sn+p.y*cs)/rd;
   float r2=dot(ab,ab);
   if(uS>0.&&r2<1.){ float f=(1.-r2)*(1.-r2); float jaw=.45+.55*smoothstep(-.53,.24,ab.y); ab.x*=1.+.42*uS*f*jaw; }
-  if(uN>0.){ vec2 d=vec2(ab.x/.26,(ab.y-.17)/.18); float nr=dot(d,d); if(nr<1.){ float f=(1.-nr)*(1.-nr); ab.x*=1.+.30*uN*f; } }
-  if(uE>0.){ for(int i=0;i<2;i++){ float sg=i==0?-1.:1.; vec2 ec=vec2(sg*.50,-.22); vec2 dd=(ab-ec)*rd; float er=dot(dd,dd)/(.1156*rd.x*rd.x);
-      if(er<1.){ float f=(1.-er)*(1.-er); float s=1.-.38*uE*f; ab=ec+(ab-ec)*s; } } }
+  if(uN>0.){ vec2 d=vec2(ab.x/uFb.x,(ab.y-uFa.w)/uFb.y); float nr=dot(d,d); if(nr<1.){ float f=(1.-nr)*(1.-nr); ab.x*=1.+.55*uN*f; } }
+  if(uE>0.){ for(int i=0;i<2;i++){ float sg=i==0?-1.:1.; vec2 ec=vec2(sg*uFa.x,uFa.y); vec2 dd=(ab-ec)*rd; float er=dot(dd,dd)/(uFa.z*uFa.z*rd.x*rd.x);
+      if(er<1.){ float f=(1.-er)*(1.-er); float s=1.-.30*uE*f; ab=ec+(ab-ec)*s; } } }
   { vec2 pp=ab*rd; p=vec2(pp.x*cs+pp.y*sn,-pp.x*sn+pp.y*cs); q=vec2(uF.x+p.x/uA,1.-(uF.y+p.y)); }
   vec3 c=texture2D(uVid,q*uCrop.zw+uCrop.xy).rgb*255.;
   vec3 t=texture2D(uB1,q).rgb*255.*.7+texture2D(uB2,q).rgb*255.*.3;
@@ -2027,7 +2053,7 @@ void main(){
   float y=Y+(YT-Y)*kY; y+=.38*L*(Y-YT)*(1.-.75*skin);
   float cB=cb+(cbT-cb)*kC+3.5*L*skin+uTn.x*skin, cR=cr+(crT-cr)*kC+2.5*L*skin+uTn.y*skin;
   if(cr>40. && skin<.6) cR*=1.+.28*L;
-  if(uLp>0.){ vec2 lp=vec2((q.x-uF.x)*uA,(1.-q.y)-uF.y); vec2 lab=vec2(lp.x*cs-lp.y*sn,lp.x*sn+lp.y*cs)/rd; vec2 ml=vec2(lab.x/.34,(lab.y-.47)/.13); float lr=dot(ml,ml);
+  if(uLp>0.){ vec2 lp=vec2((q.x-uF.x)*uA,(1.-q.y)-uF.y); vec2 lab=vec2(lp.x*cs-lp.y*sn,lp.x*sn+lp.y*cs)/rd; vec2 ml=vec2(lab.x/uFb.w,(lab.y-uFb.z)/uFc.x); float lr=dot(ml,ml);
     if(lr<1.){ float ew=smoothstep(0.,.55,1.-lr), lm=ew*(.3+.7*smoothstep(4.,-10.,Y-YT)); cR+=30.*uLp*lm; cB+=4.*uLp*lm; y-=8.*uLp*lm; } }
   y=255.*pow(max(y,0.)/255.,1.-.32*L*(.4+.6*skin))+18.*L*skin;
   y+=(min(255.,YT*1.12+12.)-y)*.10*L*skin+uTn.z*26.*skin;
@@ -2072,7 +2098,7 @@ function glFrame(){
   gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D,G.fbo[2].t); gl.uniform1i(U("uB1"),1);
   gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D,G.fbo[3].t); gl.uniform1i(U("uB2"),2);
   gl.uniform4f(U("uCrop"),...crop); gl.uniform1f(U("uL"),B.on?B.level/100:0); { const cropx=crop[0],cropy=crop[1],cw_=crop[2],ch_=crop[3], F=FACE, fm=mirrorOn()?1:0;
-    gl.uniform4f(U("uF"),(F.cx-cropx)/cw_,(F.cy-cropy)/ch_,F.rx/cw_,F.ry/ch_); const fk=Math.max(.25,Math.min(1,.35+F.conf)); gl.uniform1f(U("uS"),(B.slim||0)/100*fk); gl.uniform1f(U("uE"),(B.eyes||0)/100*fk); gl.uniform1f(U("uA"),cw/ch); gl.uniform1f(U("uAng"),F.ang||0); gl.uniform1f(U("uLp"),(B.lips||0)/100*fk); gl.uniform1f(U("uN"),(B.nose||0)/100*fk);
+    gl.uniform4f(U("uF"),(F.cx-cropx)/cw_,(F.cy-cropy)/ch_,F.rx/cw_,F.ry/ch_); const fk=Math.max(.25,Math.min(1,.35+F.conf)); gl.uniform1f(U("uS"),(B.slim||0)/100*fk); gl.uniform1f(U("uE"),(B.eyes||0)/100*fk); gl.uniform1f(U("uA"),cw/ch); gl.uniform1f(U("uAng"),F.ang||0); { const e=F.fe; gl.uniform4f(U("uFa"),e[0],e[1],e[2],e[3]); gl.uniform4f(U("uFb"),e[4],e[5],e[6],e[7]); gl.uniform2f(U("uFc"),e[8],0); } gl.uniform1f(U("uLp"),(B.lips||0)/100*fk); gl.uniform1f(U("uN"),(B.nose||0)/100*fk);
     setTone(B); gl.uniform3f(U("uTn"),B.on?BT[0]:0,B.on?BT[1]:0,B.on?BT[2]:0); } gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
   gl.activeTexture(gl.TEXTURE0); return true;
 }
@@ -2166,7 +2192,7 @@ function capture(i){
   let w=vid.videoWidth, h=vid.videoHeight; const k=Math.min(1,1600/Math.max(w,h));
   const c=mkCanvas(Math.round(w*k),Math.round(h*k)), x=c.getContext("2d");
   if(mirrorOn()){ x.translate(c.width,0); x.scale(-1,1); }
-  x.drawImage(vid,0,0,c.width,c.height); c._face={cx:mirrorOn()?1-FACE.cx:FACE.cx,cy:FACE.cy,rx:FACE.rx,ry:FACE.ry,ang:mirrorOn()?-FACE.ang:FACE.ang,conf:FACE.conf}; setShot(i,c);
+  x.drawImage(vid,0,0,c.width,c.height); c._face={cx:mirrorOn()?1-FACE.cx:FACE.cx,cy:FACE.cy,rx:FACE.rx,ry:FACE.ry,ang:mirrorOn()?-FACE.ang:FACE.ang,conf:FACE.conf,fe:FACE.fe.slice()}; setShot(i,c);
 }
 function flash(){ const f=$("#flash"); f.classList.remove("go"); void f.offsetWidth; f.classList.add("go"); }
 
