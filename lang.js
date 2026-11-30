@@ -38,6 +38,7 @@ var T = {   /* "English": [中文, Bahasa Melayu] */
 "Add":["添加","Tambah"],
 "Type a message…":["输入文字…","Taip mesej…"],
 "Retro camera labels":["复古相机标签","Label kamera retro"],
+"✨ Clean":["✨ 清新","✨ Bersih"],"📷 GR III":["📷 GR III","📷 GR III"],"⬛ GR B&W":["⬛ GR 黑白","⬛ GR Hitam putih"],"🌅 Gold":["🌅 金调","🌅 Emas"],"🍃 Fuji":["🍃 富士","🍃 Fuji"],"🟦 Polaroid":["🟦 拍立得","🟦 Polaroid"],"🎬 Cinema":["🎬 电影感","🎬 Sinema"],"🌫 Fade":["🌫 褪色","🌫 Pudar"],"🌸 Dreamy":["🌸 梦幻","🌸 Mimpi"],"🌇 Sunset":["🌇 日落","🌇 Matahari terbenam"],"📼 Retro":["📼 复古","📼 Retro"],"⚫ B&W":["⚫ 黑白","⚫ Hitam putih"],"☀️ Warm":["☀️ 暖色","☀️ Hangat"],"☁️ Soft":["☁️ 柔和","☁️ Lembut"],"🎞 Film":["🎞 胶片","🎞 Filem"],"📟 CCD":["📟 CCD","📟 CCD"],
 "Photo look":["照片风格","Gaya foto"],
 "📷 Camera styles":["📷 相机风格","📷 Gaya kamera"],
 "Natural":["自然","Semula jadi"],
