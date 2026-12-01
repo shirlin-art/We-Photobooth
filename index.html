@@ -1612,7 +1612,7 @@ window.qrcode=function(t,l){var d=[],q=null;return{addData:function(s){d.push(s)
   <p class="small-note">Print station: open this link on the laptop that is connected to the printer. It shows every new collage and prints it.</p>
   <div class="btnrow"><button class="btn alt small" id="hInstall">📲 Install as app</button></div>
   <div class="btnrow"><button class="btn alt small" id="hUpdate">🔄 Update app (clear old version)</button></div>
-  <p class="small-note">Version <b>29</b>. If this number is lower on your phone, tap the button above.</p>
+  <p class="small-note">Version <b>30</b>. If this number is lower on your phone, tap the button above.</p>
   <p class="small-note" id="installHelp"></p>
   <button class="btn small" data-close>Close</button>
 </div></div>
@@ -1665,7 +1665,14 @@ let W = 1200; const H = 1800, TW = 600; let TILE = false;
 let logoImg = null;
 const logoOK = () => !!(logoImg && logoImg.naturalWidth);
 const localLogo=()=>{ try{return localStorage.getItem("pblogo")||"";}catch(e){return "";} }, logoSrc=()=>cfg.lg||localLogo();
-function loadLogo(){ logoImg=null; if(!logoSrc()) return; const i=new Image(); i.crossOrigin="anonymous"; i.onload=()=>{ logoImg=i; baseDirty=true; try{ redraw(); }catch(e){} }; i.src=logoSrc(); }   /* TW: width of one strip when a sheet holds two copies */
+/* a logo saved with a white background: make a copy with the white knocked out, so it sits cleanly on light frames; on dark frames it gets a neat white badge instead */
+let logoKO=null, logoWhite=false;
+function prepLogo(i){ logoKO=null; logoWhite=false; try{ const w=i.naturalWidth,h=i.naturalHeight,c=document.createElement("canvas"); c.width=w; c.height=h; const x=c.getContext("2d",{willReadFrequently:true}); x.drawImage(i,0,0); const im=x.getImageData(0,0,w,h), d=im.data;
+  const cor=[[0,0],[w-1,0],[0,h-1],[w-1,h-1]].map(([a,b])=>{ const k=(b*w+a)*4; return d[k+3]>200&&Math.min(d[k],d[k+1],d[k+2])>232; });
+  if(!cor.every(Boolean)) return; logoWhite=true;
+  for(let k=0;k<d.length;k+=4){ const m=Math.min(d[k],d[k+1],d[k+2]); if(m>=245) d[k+3]=0; else if(m>215) d[k+3]=Math.round(d[k+3]*(245-m)/30); }
+  x.putImageData(im,0,0); logoKO=c; }catch(e){ logoKO=null; logoWhite=false; } }
+function loadLogo(){ logoImg=null; if(!logoSrc()) return; const i=new Image(); i.crossOrigin="anonymous"; i.onload=()=>{ logoImg=i; prepLogo(i); baseDirty=true; try{ redraw(); }catch(e){} }; i.src=logoSrc(); }   /* TW: width of one strip when a sheet holds two copies */
 
 /* ================= frames ================= */
 const FRAMES = [
@@ -2365,7 +2372,7 @@ function setFont(c,o){
 }
 function sealLines(t){ const w=t.split(" "); if(w.length<2) return [t]; const m=Math.ceil(w.length/2); return [w.slice(0,m).join(" "),w.slice(m).join(" ")]; }
 function objSize(o){
-  if(o.type==="logo"){ const iw=logoImg?logoImg.naturalWidth:4, ih=logoImg?logoImg.naturalHeight:1, k=Math.min(440/iw,115/ih); return {w:iw*k,h:ih*k}; }
+  if(o.type==="logo"){ const iw=logoImg?logoImg.naturalWidth:4, ih=logoImg?logoImg.naturalHeight:1, k=Math.min(340/iw,66/ih); return {w:iw*k,h:ih*k}; }
   setFont(mctx,o);
   if(o.type==="seal") return {w:270,h:270};
   if(o.type==="tape") return {w:400,h:100};
@@ -2388,7 +2395,14 @@ function drawObj(c,o,selected){
     for(let i=4;i>=0;i--) c.lineTo(-w/2+(i%2?14:0),-h/2+i*h/5); c.closePath(); c.fill();
     c.shadowBlur=0; c.globalAlpha=.25; c.strokeStyle="#fff"; c.lineWidth=10; c.save(); c.clip(); for(let x=-w;x<w;x+=36){ c.beginPath(); c.moveTo(x,h/2); c.lineTo(x+h,-h/2); c.stroke(); } c.restore();
   }
-  else if(o.type==="logo"){ if(logoOK()) c.drawImage(logoImg,-w/2,-h/2,w,h); }
+  else if(o.type==="logo"){ if(logoOK()){
+    let light=true;
+    if(logoWhite){ try{ c.save(); c.setTransform(1,0,0,1,0,0); const sz=6, px=[[o.x-w*o.scale/2-12,o.y],[o.x+w*o.scale/2+12,o.y]].map(([a,b])=>{ const p=c.getImageData(Math.max(0,Math.round(a-sz/2)),Math.max(0,Math.round(b-sz/2)),sz,sz).data; let t=0,n=0; for(let k=0;k<p.length;k+=4){ t+=.299*p[k]+.587*p[k+1]+.114*p[k+2]; n++; } return t/n; }); c.restore(); light=(px[0]+px[1])/2>185; }catch(e){ try{c.restore();}catch(_){} light=true; } }
+    if(logoWhite && logoKO){
+      if(light) c.drawImage(logoKO,-w/2,-h/2,w,h);
+      else { c.fillStyle="#fff"; c.beginPath(); if(c.roundRect) c.roundRect(-w/2-14,-h/2-8,w+28,h+16,12); else c.rect(-w/2-14,-h/2-8,w+28,h+16); c.fill(); c.drawImage(logoImg,-w/2,-h/2,w,h); }
+    } else c.drawImage(logoImg,-w/2,-h/2,w,h);
+  } }
   else if(o.type==="seal"){
     c.shadowColor="rgba(0,0,0,.28)"; c.shadowBlur=10; c.fillStyle=o.bg; c.beginPath(); c.arc(0,0,128,0,6.283); c.fill(); c.shadowBlur=0;
     c.strokeStyle=o.fg; c.lineWidth=6; c.beginPath(); c.arc(0,0,114,0,6.283); c.stroke(); c.setLineDash([4,12]); c.lineWidth=5; c.beginPath(); c.arc(0,0,98,0,6.283); c.stroke(); c.setLineDash([]);
