@@ -1498,6 +1498,8 @@ body.st-wood #sCam #count{font-family:"Special Elite",Georgia,serif;color:#f3dc8
 body.st-wood #sCam #vf::after{content:"";position:absolute;inset:0;border-radius:6px;box-shadow:inset 0 0 0 3px #bfc2c6,inset 0 0 0 6px #55585d,inset 0 0 40px rgba(0,0,0,.45);pointer-events:none;z-index:8}
 body.st-wood #sCam .stage{padding:4px 0}
 
+#pidBadge{text-align:center;font-size:15px;margin:6px 0 0;opacity:.9}#pidBadge b{font-size:22px;letter-spacing:.14em;font-variant-numeric:tabular-nums;padding:2px 10px;border-radius:8px;background:rgba(0,0,0,.08)}
+body.st-wood #pidBadge b{background:rgba(0,0,0,.35);color:#f3dc8e}
 .retakeHint{text-align:center;font-size:13px;opacity:.75;margin:4px 0 0}
 /* ===== wooden booth v2: metal body, wood panel, brass plaque, side film tray, oval shutter, photo slot ===== */
 body.st-wood #sCam.screen{background:repeating-linear-gradient(92deg,rgba(0,0,0,.08) 0 2px,rgba(255,255,255,0) 2px 9px),repeating-linear-gradient(88deg,rgba(255,255,255,.05) 0 1px,rgba(0,0,0,0) 1px 17px),linear-gradient(180deg,#8b5a2b,#6a3f1c 55%,#4f2d12);box-shadow:inset 0 0 0 9px #c4c7cc,inset 0 0 0 11px #6c6f75,inset 0 0 40px rgba(0,0,0,.5);padding-left:20px;padding-right:20px}
@@ -1625,6 +1627,7 @@ body.st-wood #sCam .ghost{font-size:13px;padding:4px 6px}
     <div id="ejectBox"><div id="polaCard"><img id="finalImg" alt="Your photobooth photo"><div id="polaCap"></div></div></div>
   </div>
   <div class="retakeHint">Tap on the photo that needs to be retaken</div>
+  <div id="pidBadge" hidden>Photo ID <b id="pidVal"></b></div>
   <div id="cloudStatus"></div>
   <div id="btsCard"><video id="btsPrev" muted playsinline loop autoplay></video><span>🎬 Behind-the-scenes footage<br><small style="font-weight:500;opacity:.7">Tap to watch and save</small></span></div>
   <div class="bottom">
@@ -1677,6 +1680,8 @@ body.st-wood #sCam .ghost{font-size:13px;padding:4px 6px}
   <p class="small-note">Guests can still drag a logo, make it bigger or smaller, or delete it on the edit screen.</p>
   </div>
   <div class="hostonly"><label>Photobooth style<select id="hSt"><option value="">Classic (soft &amp; pretty)</option><option value="wood">Wooden retro photobooth</option></select></label>
+  <label style="display:flex;align-items:center;gap:8px;margin-top:8px"><input type="checkbox" id="hPi"> Print the photo ID on the photo</label>
+  <p class="small-note">Every photo always gets its own short ID (shown on the result screen and used as the file name in the album and print station). Tick this to also print a small ID in the corner.</p>
   <p class="small-note">The wooden style gives the welcome, camera and result screens a retro wood-and-chrome look. Tap Save, then print the QR sign again.</p></div>
   <label>Front camera<select id="hMir"><option value="">Mirror (like a mirror)</option><option value="0">Don't mirror (true to life)</option></select></label>
   <label>Language for guests<select id="hLang"><option value="">Auto (phone language)</option><option value="en">English</option><option value="zh">中文</option><option value="ms">Bahasa Melayu</option></select></label>
@@ -1738,7 +1743,7 @@ body.st-wood #sCam .ghost{font-size:13px;padding:4px 6px}
 
 <script>
 /* ================= settings ================= */
-const DEF = {b:"", g:"", d:"", c:"#c98f86", p:"4x6", t:"", cn:"", up:"", tg:"wedding-photobooth", raw:"0", ev:"none", lg:"", lang:"", ly:"", mir:"", ls:"", lp:"", dm:"", st:""};
+const DEF = {b:"", g:"", d:"", c:"#c98f86", p:"4x6", t:"", cn:"", up:"", tg:"wedding-photobooth", raw:"0", ev:"none", lg:"", lang:"", ly:"", mir:"", ls:"", lp:"", dm:"", st:"", pi:""};
 const PAPERS = {
   "4x6": {label:"4 × 6 in (10 × 15 cm)", w:"4in",  h:"6in"},
   "5x7": {label:"5 × 7 in (13 × 18 cm)", w:"5in",  h:"7in"},
@@ -2396,7 +2401,7 @@ function showBts(){
   const card=$("#btsCard"), b=state.bts; if(btsUrl){ try{ URL.revokeObjectURL(btsUrl); }catch(e){} btsUrl=""; }
   if(!b){ card.classList.remove("on"); return; }
   btsUrl=URL.createObjectURL(b); const v=$("#btsPrev"); v.src=btsUrl; card.classList.add("on"); try{ v.play().catch(()=>{}); }catch(e){}
-  if(cloudOn() && btsUploaded!==b){ btsUploaded=b; enqueue(b,cfg.tg+"-video","video"); }
+  if(cloudOn() && btsUploaded!==b){ btsUploaded=b; enqueue(b,cfg.tg+"-video","video",state.pid?"VID-"+state.pid:""); }
 }
 $("#btsCard").onclick=()=>{ if(!btsUrl) return; const v=$("#btsVid"); v.src=btsUrl; $("#mBts").classList.add("on"); try{ v.play().catch(()=>{}); }catch(e){} };
 $("#mBts").addEventListener("click",e=>{ if(e.target.id==="mBts"||e.target.closest("[data-close]")){ try{ $("#btsVid").pause(); }catch(err){} } });
@@ -2708,9 +2713,13 @@ function drawObjs(c,showSel){
       state.objs.forEach(o=>drawObj(c,o,showSel && o===state.sel)); c.restore(); });
   } else state.objs.forEach(o=>drawObj(c,o,showSel && o===state.sel));
 }
-function exportCanvas(){
+function newPid(){ const A="ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; let t=""; for(let i=0;i<4;i++) t+=A[Math.floor(Math.random()*A.length)]; return t; }
+function exportCanvas(stamp){
   ensureBase(); const e=mkCanvas(W,H), c=e.getContext("2d");
-  c.drawImage(base,0,0); drawObjs(c,false); return e;
+  c.drawImage(base,0,0); drawObjs(c,false);
+  if(stamp!==false && cfg.pi==="1" && state.pid){ c.save(); c.font='700 28px Quicksand,sans-serif'; c.textAlign="right"; c.textBaseline="alphabetic"; c.lineJoin="round"; c.lineWidth=7; c.strokeStyle="rgba(255,255,255,.9)"; c.fillStyle="#222";
+    const xs=state.layout&&state.layout.tile?[TW-18,W-18]:[W-22]; xs.forEach(x=>{ c.strokeText("ID "+state.pid,x,H-14); c.fillText("ID "+state.pid,x,H-14); }); c.restore(); }
+  return e;
 }
 Promise.all(['100px "Great Vibes"','700 50px "Playfair Display"','italic 500 38px "Playfair Display"','700 50px Quicksand','50px VT323','50px "Special Elite"','600 50px Caveat'].map(f=>document.fonts.load(f)))
   .catch(()=>{}).then(()=>{ baseDirty=true; if($("#sEdit").classList.contains("active")) redraw(); });
@@ -2894,8 +2903,8 @@ function setCloudStatus(kind,msg){
   el.textContent = kind==="up" ? "☁ Saving to the "+EV().album+"…" : kind==="ok" ? "☁ Saved to the "+EV().album+" ✓" : kind==="err" ? "⚠ Album upload failed ("+msg+"), retrying…" : "";
   el.style.color = kind==="err" ? "#b3261e" : "inherit";
 }
-function enqueue(blob,tags,kind){ if(!cloudOn()) return;
-  const pid=String(tags).replace(/[^a-zA-Z0-9_-]/g,"-")+"/"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+function enqueue(blob,tags,kind,fid){ if(!cloudOn()) return;
+  const pid=String(tags).replace(/[^a-zA-Z0-9_-]/g,"-")+"/"+(fid||Date.now().toString(36)+Math.random().toString(36).slice(2,6));
   upQueue.push({blob,tags,tries:0,pid,kind:kind||"image"}); pumpUploads(); }
 async function pumpUploads(){
   if(upBusy) return; upBusy=true; setCloudStatus("up");
@@ -2918,7 +2927,7 @@ let lastUploadKey="";
 function uploadFinal(canvas,dataUrl){
   if(!cloudOn()) return; const key=dataUrl.length+":"+dataUrl.slice(2000,2060)+dataUrl.slice(-60);
   if(key===lastUploadKey) return; lastUploadKey=key;
-  canvas.toBlob(b=>b&&enqueue(b,cfg.tg),"image/jpeg",.92);
+  const id=state.pid; canvas.toBlob(b=>b&&enqueue(b,cfg.tg,"image",id),"image/jpeg",.92);
 }
 const cld = p => `https://res.cloudinary.com/${encodeURIComponent(cfg.cn)}/image/${p}`;
 async function loadAlbum(){
@@ -2953,6 +2962,8 @@ $("#albBack").onclick=()=>show("sWelcome");
 let finalCanvas=null;
 $("#edDone").onclick = () => {
   state.sel=null; syncSel(); redraw();
+  { const sm=mkCanvas(48,72); sm.getContext("2d").drawImage(exportCanvas(false),0,0,48,72); const sig=sm.toDataURL("image/png"); if(!state.pid||sig!==state.pidSig){ state.pid=newPid(); state.pidSig=sig; } }
+  { const pb=$("#pidBadge"); $("#pidVal").textContent=state.pid; pb.hidden=false; }
   finalCanvas=exportCanvas(); const url=finalCanvas.toDataURL("image/jpeg",.95); $("#finalImg").src=url;
   show("sDone"); $("#shareBtn").hidden = !(navigator.canShare && navigator.share);
   requestAnimationFrame(()=>requestAnimationFrame(startEject));
@@ -2988,7 +2999,7 @@ function startEject(){
   fl.classList.add("go"); card.classList.add("eject"); img.classList.add("develop"); playWhirr();
 }
 $("#againBtn").onclick = () => {
-  state.layout=null; state.raw=[]; state.shots=[]; state.objs=[]; state.sel=null; state.editText=null; state.logoGone=false; lastUploadKey=""; state.bts=null; btsUploaded=null; showBts();
+  state.layout=null; state.raw=[]; state.shots=[]; state.objs=[]; state.sel=null; state.editText=null; state.logoGone=false; lastUploadKey=""; state.bts=null; state.pid=null; state.pidSig=""; btsUploaded=null; showBts();
   state.filter="none"; state.frame=THEME; state.beauty={on:true,sm:40,co:30,cl:0,tone:1}; show("sWelcome");
 };
 
@@ -3086,7 +3097,7 @@ function openHost(){
   const hev=$("#hEv"); if(!hev.options.length) Object.entries(EVENTS).forEach(([k,v])=>{ const o=document.createElement("option"); o.value=k; o.textContent=v.name; hev.append(o); });
   { const on=(cfg.ly||"").split(",").filter(Boolean), box=$("#hLy"); box.innerHTML="";
     LAYOUTS.forEach(L=>{ const l=document.createElement("label"); l.style.cssText="display:flex;align-items:center;gap:6px;font-weight:600"; const c=document.createElement("input"); c.type="checkbox"; c.value=L.id; c.checked=!on.length||on.includes(L.id); l.append(c,L.name); box.append(l); }); }
-  $("#hMir").value=cfg.mir||""; $("#hSt").value=cfg.st||""; $("#hLs").value=cfg.ls||""; $("#hDm").checked=cfg.dm==="1"; $("#hLp").value=cfg.lp||""; $("#hLang").value=cfg.lang||""; hev.value=EVENTS[cfg.ev]?cfg.ev:"none"; applyEventLabels(); showLogoUi();
+  $("#hMir").value=cfg.mir||""; $("#hSt").value=cfg.st||""; $("#hPi").checked=cfg.pi==="1"; $("#hLs").value=cfg.ls||""; $("#hDm").checked=cfg.dm==="1"; $("#hLp").value=cfg.lp||""; $("#hLang").value=cfg.lang||""; hev.value=EVENTS[cfg.ev]?cfg.ev:"none"; applyEventLabels(); showLogoUi();
   $("#hB").value=cfg.b; $("#hG").value=cfg.g; $("#hD").value=/^\d{4}-\d{2}-\d{2}$/.test(cfg.d)?cfg.d:""; $("#hT").value=cfg.t; $("#hC").value=cfg.c;
   const pr=$("#presets"); pr.innerHTML=""; PRESETS.forEach(col=>{ const b=document.createElement("button"); b.style.background=col; b.onclick=()=>{ $("#hC").value=col; }; pr.append(b); });
   const sel=$("#hP"); sel.innerHTML=""; Object.entries(PAPERS).forEach(([k,p])=>{ const o=document.createElement("option"); o.value=k; o.textContent=p.label; if(k===cfg.p) o.selected=true; sel.append(o); });
@@ -3101,7 +3112,7 @@ $("#hApply").onclick = () => {
     buildLayouts(); applyTheme(); toast("Saved"); $("#mHost").classList.remove("on"); return; }
   cfg.b=$("#hB").value.trim(); cfg.g=$("#hG").value.trim(); cfg.d=$("#hD").value; cfg.t=$("#hT").value.trim(); cfg.c=$("#hC").value||DEF.c; cfg.p=$("#hP").value;
   { const all=[...document.querySelectorAll("#hLy input")], on=all.filter(c=>c.checked).map(c=>c.value); cfg.ly = (on.length && on.length<all.length) ? on.join(",") : ""; }
-  cfg.mir=$("#hMir").value; cfg.ls=$("#hLs").value; cfg.dm=$("#hDm").checked?"1":""; cfg.lp=$("#hLp").value; cfg.st=$("#hSt").value; applyStyle(); applyMirror(); { const lg=$("#hLg").value.trim().replace(/^\/+/,""); if(lg) cfg.lg=lg; else if(!/^https?:/.test(cfg.lg||"")) cfg.lg=""; loadLogo(); showLogoUi(); } cfg.ev=$("#hEv").value; cfg.lang=$("#hLang").value; if(cfg.lang) setLang(cfg.lang); cfg.cn=$("#hCn").value.trim(); cfg.up=$("#hUp").value.trim(); cfg.tg=($("#hTg").value.trim()||DEF.tg).replace(/[^a-zA-Z0-9_-]/g,"-"); cfg.raw=$("#hRaw").checked?"1":"0";
+  cfg.mir=$("#hMir").value; cfg.ls=$("#hLs").value; cfg.dm=$("#hDm").checked?"1":""; cfg.lp=$("#hLp").value; cfg.st=$("#hSt").value; cfg.pi=$("#hPi").checked?"1":""; applyStyle(); applyMirror(); { const lg=$("#hLg").value.trim().replace(/^\/+/,""); if(lg) cfg.lg=lg; else if(!/^https?:/.test(cfg.lg||"")) cfg.lg=""; loadLogo(); showLogoUi(); } cfg.ev=$("#hEv").value; cfg.lang=$("#hLang").value; if(cfg.lang) setLang(cfg.lang); cfg.cn=$("#hCn").value.trim(); cfg.up=$("#hUp").value.trim(); cfg.tg=($("#hTg").value.trim()||DEF.tg).replace(/[^a-zA-Z0-9_-]/g,"-"); cfg.raw=$("#hRaw").checked?"1":"0";
   saveCfg(); if(!cfg.lang){ try{localStorage.removeItem("pblang");}catch(e){} setLang(window.guessLang(),false); }
   buildLayouts(); applyTheme(); refreshHost(); toast("Saved. Now print the QR sign.");
 };
