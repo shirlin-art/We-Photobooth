@@ -5,6 +5,8 @@
 var T = {   /* "English": [中文, Bahasa Melayu] */
 "PHOTOBOOTH":["PHOTOBOOTH","PHOTOBOOTH"],
 "Tap on the photo that needs to be retaken":["点击需要重拍的照片","Ketik foto yang perlu diambil semula"],"Retaking photo":["重拍照片","Ambil semula foto"],
+"2 photos":["2张照片","2 foto"],"2 tall photos":["2张竖版照片","2 foto menegak"],"6 photos":["6张照片","6 foto"],"8 photos":["8张照片","8 foto"],"9 photos":["9张照片","9 foto"],
+"🧩 Collage frames":["🧩 拼贴相框","🧩 Bingkai kolaj"],"Pink Film":["粉色胶卷","Filem merah jambu"],"Black Film":["黑色胶卷","Filem hitam"],"Chrome Booth":["金属相亭","Photobooth kromium"],"Boarding Pass":["登机牌","Pas masuk pesawat"],"Social Post":["社交帖子","Hantaran sosial"],"Gloss Black":["亮面黑","Hitam berkilat"],"Sticker Doodle":["贴纸涂鸦","Doodle pelekat"],"Clean White":["简约白","Putih bersih"],
 /* v35: beauty tools, burst, behind-the-scenes, wooden style */
 "✨ Beauty":["✨ 美颜","✨ Kecantikan"],"✨ Beauty: off":["✨ 美颜：关","✨ Kecantikan: mati"],"Smooth":["磨皮","Licin"],"Conceal":["遮瑕","Tutup cela"],"Clarify":["清晰","Jelas"],"Skin tone":["肤色","Warna kulit"],
 "Original":["原图","Asal"],"Natural":["自然","Semula jadi"],"Classic":["经典","Klasik"],"Flawless":["无瑕","Sempurna"],"Matte":["哑光","Matte"],"Glossy":["水润光泽","Berkilat"],"Radiance":["焕彩","Berseri"],
