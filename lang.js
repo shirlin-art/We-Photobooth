@@ -3,6 +3,8 @@
 (function(){
 "use strict";
 var T = {   /* "English": [中文, Bahasa Melayu] */
+"PHOTOBOOTH":["PHOTOBOOTH","PHOTOBOOTH"],
+"Tap on the photo that needs to be retaken":["点击需要重拍的照片","Ketik foto yang perlu diambil semula"],"Retaking photo":["重拍照片","Ambil semula foto"],
 /* v35: beauty tools, burst, behind-the-scenes, wooden style */
 "✨ Beauty":["✨ 美颜","✨ Kecantikan"],"✨ Beauty: off":["✨ 美颜：关","✨ Kecantikan: mati"],"Smooth":["磨皮","Licin"],"Conceal":["遮瑕","Tutup cela"],"Clarify":["清晰","Jelas"],"Skin tone":["肤色","Warna kulit"],
 "Original":["原图","Asal"],"Natural":["自然","Semula jadi"],"Classic":["经典","Klasik"],"Flawless":["无瑕","Sempurna"],"Matte":["哑光","Matte"],"Glossy":["水润光泽","Berkilat"],"Radiance":["焕彩","Berseri"],

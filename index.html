@@ -1485,6 +1485,51 @@ body.st-wood #btsCard{background:#23140a;border:2px solid #c9a24a;color:#f6e7c8}
 body.st-wood #cloudStatus{color:#f6e7c8}
 body.st-wood .bpanel{background:linear-gradient(180deg,#4a2b12,#2d1809);border:2px solid #c9a24a}
 body.st-wood #sLayout h2,body.st-wood #sAlbum #albumMsg{color:#fff3d6}
+
+.boothTop{display:none}
+body.st-wood .boothTop{display:flex;align-items:center;justify-content:center;gap:12px;margin:2px 0 6px}
+body.st-wood .boothTop .plaque{margin:0;padding:6px 20px;font-size:13px}
+.lamp{width:14px;height:14px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ff9a8a,#7a1008 70%);box-shadow:0 0 0 2px #c9a24a,inset 0 -2px 3px rgba(0,0,0,.5);opacity:.55}
+body.st-wood #sCam.shooting .lamp{opacity:1;animation:lampb .6s steps(2) infinite;box-shadow:0 0 0 2px #c9a24a,0 0 14px 5px rgba(255,60,40,.85)}
+@keyframes lampb{50%{opacity:.35}}
+body.st-wood #sCam{padding-left:22px;padding-right:22px}
+body.st-wood #sCam::before{content:"";position:absolute;inset:4px;border:11px solid #5a3416;border-image:linear-gradient(135deg,#8b5a2b,#4a2810 50%,#8b5a2b) 1;border-radius:6px;box-shadow:inset 0 0 0 2px #c9a24a,inset 0 0 22px rgba(0,0,0,.7),0 0 0 1px #2d1809;pointer-events:none;z-index:15}
+body.st-wood #sCam #count{font-family:"Special Elite",Georgia,serif;color:#f3dc8e;text-shadow:0 5px 0 #3b200c,0 0 30px rgba(0,0,0,.7)}
+body.st-wood #sCam #vf::after{content:"";position:absolute;inset:0;border-radius:6px;box-shadow:inset 0 0 0 3px #bfc2c6,inset 0 0 0 6px #55585d,inset 0 0 40px rgba(0,0,0,.45);pointer-events:none;z-index:8}
+body.st-wood #sCam .stage{padding:4px 0}
+
+.retakeHint{text-align:center;font-size:13px;opacity:.75;margin:4px 0 0}
+/* ===== wooden booth v2: metal body, wood panel, brass plaque, side film tray, oval shutter, photo slot ===== */
+body.st-wood #sCam.screen{background:repeating-linear-gradient(92deg,rgba(0,0,0,.08) 0 2px,rgba(255,255,255,0) 2px 9px),repeating-linear-gradient(88deg,rgba(255,255,255,.05) 0 1px,rgba(0,0,0,0) 1px 17px),linear-gradient(180deg,#8b5a2b,#6a3f1c 55%,#4f2d12);box-shadow:inset 0 0 0 9px #c4c7cc,inset 0 0 0 11px #6c6f75,inset 0 0 40px rgba(0,0,0,.5);padding-left:20px;padding-right:20px}
+body.st-wood #sCam::before{content:"";position:absolute;inset:0;border:0;border-image:none;border-radius:0;box-shadow:none;pointer-events:none;z-index:15;background:radial-gradient(circle at 26px 26px,#a3a6ab 0 3.5px,#3a3a3a 4.5px 5.5px,transparent 6.5px),radial-gradient(circle at calc(100% - 26px) 26px,#a3a6ab 0 3.5px,#3a3a3a 4.5px 5.5px,transparent 6.5px),radial-gradient(circle at 26px calc(100% - 26px),#a3a6ab 0 3.5px,#3a3a3a 4.5px 5.5px,transparent 6.5px),radial-gradient(circle at calc(100% - 26px) calc(100% - 26px),#a3a6ab 0 3.5px,#3a3a3a 4.5px 5.5px,transparent 6.5px)}
+body.st-wood .boothTop{margin:4px 0 4px}
+body.st-wood .boothTop .plaque{flex:1;max-width:300px;font-size:20px;padding:10px 12px;border-radius:30px;box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 0 0 4px #3a2208,0 6px 12px rgba(0,0,0,.5)}
+body.st-wood #camTitle{background:#3a2008;border:2px solid #25140a;border-radius:999px;padding:6px 16px;font-size:14px;color:#f6e7c8;box-shadow:inset 0 2px 4px rgba(0,0,0,.6)}
+body.st-wood #sCam #camStage{margin-right:84px;position:relative}
+body.st-wood #sCam #camStage .trayLbl{display:block;position:absolute;right:-84px;top:0;width:72px;margin:0;padding:8px 2px 6px;text-align:center;font:700 11px "Special Elite",serif;letter-spacing:.12em;color:#2b2118;background:linear-gradient(180deg,#f2f2f2,#a9adb2);border:2px solid #55585d;border-radius:3px;box-shadow:inset 0 1px 0 #fff,0 3px 6px rgba(0,0,0,.45)}
+body.st-wood #sCam #camStage .trayLbl::after{content:"⬇";display:block;font-size:18px;margin-top:2px}
+body.st-wood #sCam #camStage #thumbs{position:absolute;right:-84px;top:84px;bottom:auto;width:72px;margin:0;padding:6px 0;flex-direction:column;align-items:center;gap:6px;border-radius:4px;background:linear-gradient(90deg,#1c0f06,#2d1809);border:2px solid #140903;box-shadow:inset 0 0 12px #000}
+body.st-wood #sCam #camStage #thumbs .th{width:54px;height:54px}
+body.st-wood .camfx{background:linear-gradient(180deg,#eceef0,#aeb1b6);border-radius:10px;margin:8px 0 2px;padding:6px 10px;box-shadow:inset 0 1px 0 #fff,0 3px 8px rgba(0,0,0,.4);gap:4px}
+body.st-wood .camfx button{background:transparent!important;box-shadow:none;color:#2b2118;border-radius:8px;padding:6px 10px;font-size:13px}
+body.st-wood .camfx button.on{background:rgba(0,0,0,.14)!important;color:#2b1a08}
+body.st-wood #sCam .bottom{justify-content:flex-end;padding:6px 12px 2px}
+body.st-wood #startBtn.shutter{width:150px;height:62px;border-radius:40px;background:linear-gradient(180deg,#d39556,#9a5f2c);border:0;font-size:0;position:relative;box-shadow:0 0 0 5px #d3d5d9,0 0 0 8px #5d6065,0 8px 16px rgba(0,0,0,.55)}
+body.st-wood #startBtn.shutter::after{content:"📷";font-size:30px}
+body.st-wood #shutHint{text-align:right;padding-right:16px;color:#f6e7c8}
+body.st-wood .btn:not(.shutter){background:radial-gradient(circle at 12px 50%,#5f6267 0 2.5px,transparent 3.5px),radial-gradient(circle at calc(100% - 12px) 50%,#5f6267 0 2.5px,transparent 3.5px),linear-gradient(180deg,#f5f5f5,#c3c6ca 45%,#8d9197);color:#2b2118;border-color:#55585d}
+body.st-wood .btn.small:not(.shutter){padding-left:26px;padding-right:26px}
+/* result screen: photo slot with rollers */
+body.st-wood #polaCam{display:none}
+body.st-wood #doneStage::before{content:"PHOTOS HERE  ⬇";display:block;flex:0 0 auto;font:700 15px "Special Elite",serif;letter-spacing:.2em;color:#2b2118;padding:7px 18px;border-radius:4px;border:2px solid #55585d;background:linear-gradient(180deg,#f2f2f2,#a9adb2);box-shadow:inset 0 1px 0 #fff,0 4px 8px rgba(0,0,0,.45);margin:6px 0 10px}
+body.st-wood #ejectBox{margin-top:0;width:min(340px,90vw);border:6px solid #b9bcc1;border-radius:4px;background:linear-gradient(180deg,#0d0a08,#2a2420 60%,#14100d);box-shadow:inset 0 0 30px #000,0 0 0 2px #55585d,0 8px 18px rgba(0,0,0,.55)}
+body.st-wood #ejectBox::before{content:"";position:absolute;left:0;right:0;top:0;height:46px;z-index:4;background:linear-gradient(180deg,#050403,#2a2520);border-bottom:3px solid #9a9da3}
+body.st-wood #ejectBox::after{content:"";position:absolute;left:14%;right:14%;top:8px;height:26px;z-index:5;border-radius:6px;background:linear-gradient(90deg,#161616 0 28%,#d8dadd 28% 38%,#161616 38% 62%,#d8dadd 62% 72%,#161616 72%);box-shadow:0 3px 6px rgba(0,0,0,.6)}
+body.st-wood #polaCard{margin-top:50px}
+body.st-wood .retakeHint{color:#f6e7c8}
+body.st-wood #sCam .top{padding:16px 22px 6px;min-height:0}
+body.st-wood #sCam #shutHint{display:none}
+body.st-wood #sCam .ghost{font-size:13px;padding:4px 6px}
 </style>
 <style id="pageStyle">@page{size:4in 6in;margin:0}</style>
 </head>
@@ -1516,6 +1561,7 @@ body.st-wood #sLayout h2,body.st-wood #sAlbum #albumMsg{color:#fff3d6}
 
 <section id="sCam" class="screen mode-clean">
   <div class="top"><button class="ghost" id="camBack">←</button><div id="camTitle"></div><span style="display:flex;gap:4px"><button class="ghost" id="mirBtn">🪞 Mirror: on</button><button class="ghost" id="flip">🔄 Flip</button></span></div>
+  <div class="boothTop"><i class="lamp"></i><div class="plaque">PHOTOBOOTH</div><i class="lamp"></i></div>
   <div class="stage" id="camStage">
     <div id="vf">
       <video id="vid" playsinline muted autoplay></video>
@@ -1532,7 +1578,7 @@ body.st-wood #sLayout h2,body.st-wood #sAlbum #albumMsg{color:#fff3d6}
       <div id="camErr" hidden></div>
     </div>
   </div>
-  <div class="camfx"><button id="bBtn">✨ Beauty</button><button id="burstBtn">⚡ Auto burst</button></div>
+  <div class="camfx"><button id="bBtn">✨ Beauty</button><button id="burstBtn">⚡ Auto burst</button><button id="sndBtn">🔊</button></div>
   <div class="modes" id="modes"></div>
   <div id="thumbs"></div><div class="trayLbl">PHOTOS HERE</div>
   <div class="bottom"><button class="btn shutter" id="startBtn" aria-label="Start">Start 📸</button></div>
@@ -1578,6 +1624,7 @@ body.st-wood #sLayout h2,body.st-wood #sAlbum #albumMsg{color:#fff3d6}
     </svg>
     <div id="ejectBox"><div id="polaCard"><img id="finalImg" alt="Your photobooth photo"><div id="polaCap"></div></div></div>
   </div>
+  <div class="retakeHint">Tap on the photo that needs to be retaken</div>
   <div id="cloudStatus"></div>
   <div id="btsCard"><video id="btsPrev" muted playsinline loop autoplay></video><span>🎬 Behind-the-scenes footage<br><small style="font-weight:500;opacity:.7">Tap to watch and save</small></span></div>
   <div class="bottom">
@@ -2222,8 +2269,8 @@ function fitVF(){
   const w = Math.min(st.width-16, (st.height-16)*r), h = w/r, vf=$("#vf"); vf.style.width=w+"px"; vf.style.height=h+"px";
 }
 function fitStage(){
-  for (const [stage, el, pw, ph] of [[$("#edStage"), $("#cv"), 4, 4], [$("#ejectBox"), $("#finalImg"), 32, 90]]){
-    const r=stage.getBoundingClientRect(); if(!r.width) continue;
+  for (let [stage, el, pw, ph] of [[$("#edStage"), $("#cv"), 4, 4], [$("#ejectBox"), $("#finalImg"), 32, 90]]){
+    const r=stage.getBoundingClientRect(); if(!r.width) continue; if(stage.id==="ejectBox" && cfg.st==="wood") ph=150;
     const k=Math.min((r.width-pw)/W,(r.height-ph)/H); el.style.width=(W*k)+"px"; el.style.height=(H*k)+"px";
   }
 }
@@ -2242,7 +2289,7 @@ async function startCam(){
   }
   updateCamUI();
 }
-function stopCam(){ btsDiscard(); if(stream){ stream.getTracks().forEach(t=>t.stop()); stream=null; } }
+function stopCam(){ btsDiscard(); { const sc=document.querySelector("#sCam"); if(sc) sc.classList.remove("shooting"); } if(stream){ stream.getTracks().forEach(t=>t.stop()); stream=null; } }
 
 function openCamera(indices){
   pending = indices.slice(); token++;
@@ -2344,21 +2391,40 @@ $("#btsSave").onclick=async()=>{
   try{ const f=new File([b],name,{type:b.type}); if(navigator.canShare&&navigator.canShare({files:[f]})){ await navigator.share({files:[f]}); return; } }catch(e){ if(e&&e.name==="AbortError") return; }
   const a=document.createElement("a"); a.href=btsUrl; a.download=name; document.body.append(a); a.click(); a.remove();
 };
+/* ---- sounds: countdown ticks and a camera shutter, made with the Web Audio API (no files) ---- */
+let sndOn=true; try{ sndOn=localStorage.getItem("pbsnd")!=="0"; }catch(e){}
+let sfxAc=null;
+function sfxCtx(){ try{ const AC=window.AudioContext||window.webkitAudioContext; if(!AC) return null; sfxAc=sfxAc||new AC(); if(sfxAc.state==="suspended") sfxAc.resume(); return sfxAc; }catch(e){ return null; } }
+function sfx(kind){
+  if(!sndOn) return; const ac=sfxCtx(); if(!ac) return;
+  try{
+    const t=ac.currentTime;
+    const tone=(f,d,type,vol,t0)=>{ const o=ac.createOscillator(), g=ac.createGain(); o.type=type; o.frequency.value=f; g.gain.setValueAtTime(0,t0); g.gain.linearRampToValueAtTime(vol,t0+.005); g.gain.exponentialRampToValueAtTime(.0001,t0+d); o.connect(g); g.connect(ac.destination); o.start(t0); o.stop(t0+d+.02); };
+    const click=(d,vol,t0,hp)=>{ const n=Math.floor(ac.sampleRate*d), buf=ac.createBuffer(1,n,ac.sampleRate), ch=buf.getChannelData(0); for(let i=0;i<n;i++) ch[i]=(Math.random()*2-1)*Math.pow(1-i/n,3);
+      const src=ac.createBufferSource(); src.buffer=buf; const f=ac.createBiquadFilter(); f.type="highpass"; f.frequency.value=hp; const g=ac.createGain(); g.gain.value=vol; src.connect(f); f.connect(g); g.connect(ac.destination); src.start(t0); };
+    if(kind==="tick"){ if(cfg.st==="wood"){ tone(520,.09,"triangle",.5,t); tone(260,.12,"sine",.4,t); } else tone(880,.1,"sine",.35,t); }
+    else if(kind==="go"){ tone(1320,.22,"sine",.35,t); }
+    else if(kind==="shutter"){ click(.035,.9,t,1800); tone(180,.05,"square",.12,t); click(.06,.7,t+.07,900); tone(120,.07,"square",.1,t+.07); }
+  }catch(e){}
+}
+function syncSnd(){ const b=$("#sndBtn"); if(b){ b.textContent=sndOn?"🔊":"🔇"; b.classList.toggle("on",sndOn); } }
+$("#sndBtn").onclick=()=>{ sndOn=!sndOn; try{ localStorage.setItem("pbsnd",sndOn?"1":"0"); }catch(e){} syncSnd(); if(sndOn) sfx("tick"); };
+syncSnd();
 function flash(){ const f=$("#flash"); f.classList.remove("go"); void f.offsetWidth; f.classList.add("go"); }
 
 async function runShoot(){
   const my=++token; $("#startBtn").hidden=true; $("#shutHint").hidden=true;
-  const burst=burstOn && pending.length>1; let first=true;
+  const burst=burstOn && pending.length>1; let first=true; sfxCtx(); $("#sCam").classList.add("shooting");
   if(pending.length>1) btsStart();
   while(pending.length){
     fitVF(); updateCamUI();
-    for(let n=(burst&&!first)?2:3;n>0;n--){ $("#count").textContent=n; $("#count").classList.add("on"); await sleep(burst?(first?800:650):900); if(my!==token) return; }
+    for(let n=(burst&&!first)?2:3;n>0;n--){ $("#count").textContent=n; $("#count").classList.add("on"); sfx("tick"); await sleep(burst?(first?800:650):900); if(my!==token) return; }
     first=false; $("#count").classList.remove("on");
-    const i=pending[0]; capture(i); pending.shift(); flash(); renderThumbs(); previewFx();
+    const i=pending[0]; capture(i); pending.shift(); flash(); sfx("shutter"); renderThumbs(); previewFx();
     await sleep(burst?450:1000); if(my!==token) return;
   }
   try{ await btsStop(); }catch(e){}
-  stopCam(); goEdit();
+  $("#sCam").classList.remove("shooting"); stopCam(); goEdit();
 }
 $("#startBtn").onclick = () => { if(camOK) runShoot(); else $("#fileIn").click(); };
 
@@ -2808,6 +2874,12 @@ $("#edDone").onclick = () => {
   setCloudStatus(""); uploadFinal(finalCanvas,url); try{ showBts(); }catch(e){}
 };
 $("#doneBack").onclick = () => show("sEdit");
+$("#finalImg").addEventListener("click",e=>{
+  if(!state.layout||!finalCanvas) return; const el=e.currentTarget, r=el.getBoundingClientRect(); if(!r.width) return;
+  let x=(e.clientX-r.left)/r.width*finalCanvas.width; const y=(e.clientY-r.top)/r.height*finalCanvas.height; if(state.layout.tile && x>=TW) x-=TW;
+  const i=state.layout.slots().findIndex(s=>x>=s.x&&x<=s.x+s.w&&y>=s.y&&y<=s.y+s.h); if(i<0) return;
+  toast(tr("Retaking photo")+" "+(i+1)); openCamera([i]);
+});
 function playWhirr(){
   try{
     const AC=window.AudioContext||window.webkitAudioContext; if(!AC) return;
@@ -2835,7 +2907,9 @@ $("#againBtn").onclick = () => {
   state.filter="none"; state.frame=THEME; state.beauty={on:true,sm:40,co:30,cl:0,tone:1}; show("sWelcome");
 };
 
-function applyStyle(){ document.body.classList.toggle("st-wood",cfg.st==="wood"); }
+function applyStyle(){ document.body.classList.toggle("st-wood",cfg.st==="wood");
+  try{ const th=$("#thumbs"), lb=document.querySelector(".trayLbl"), sc=$("#sCam"), cs=$("#camStage");
+    if(cfg.st==="wood"){ cs.append(lb,th); } else { const bt=sc.querySelector(".bottom"); sc.insertBefore(th,bt); sc.insertBefore(lb,bt); } }catch(e){} }
 applyStyle();
 const isStandalone = () => matchMedia("(display-mode: standalone)").matches || navigator.standalone;
 async function printCanvas(c){
