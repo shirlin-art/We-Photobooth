@@ -1406,7 +1406,8 @@ window.qrcode=function(t,l){var d=[],q=null;return{addData:function(s){d.push(s)
   #cloudStatus{text-align:center;font-size:14px;font-weight:700;min-height:20px}
 
   #albumGrid{flex:1;overflow:auto;display:grid;grid-template-columns:repeat(2,1fr);gap:10px;align-content:start;padding:8px 2px}
-  #albumGrid img{width:100%;border-radius:8px;display:block;background:#eee;box-shadow:0 2px 8px rgba(0,0,0,.15);aspect-ratio:2/3;object-fit:cover}
+  #albumGrid .tile{position:relative}.pidTag{position:absolute;left:6px;bottom:6px;background:rgba(0,0,0,.65);color:#fff;font:700 14px Quicksand,sans-serif;letter-spacing:.1em;padding:3px 8px;border-radius:8px}
+#albumGrid img{width:100%;border-radius:8px;display:block;background:#eee;box-shadow:0 2px 8px rgba(0,0,0,.15);aspect-ratio:2/3;object-fit:cover}
   #albumMsg{text-align:center;padding:30px 12px;line-height:1.5}
   #bigPhoto{max-width:100%;max-height:60vh;border-radius:8px;display:block;margin:0 auto 10px;-webkit-touch-callout:default;user-select:auto;-webkit-user-select:auto}
 
@@ -1641,6 +1642,7 @@ body.st-wood #sCam .ghost{font-size:13px;padding:4px 6px}
 
 <section id="sAlbum" class="screen">
   <div class="top"><button class="ghost" id="albBack">←</button><div id="albTitle">Photo album</div><button class="ghost" id="albRefresh">↻</button></div>
+  <input id="albFind" placeholder="Find by photo ID" autocapitalize="characters" style="margin:4px 2px;padding:9px 12px;border-radius:10px;border:1px solid rgba(0,0,0,.2);font-size:15px">
   <div id="albumMsg" hidden></div>
   <div id="albumGrid"></div>
 </section>
@@ -1659,6 +1661,7 @@ body.st-wood #sCam .ghost{font-size:13px;padding:4px 6px}
 
 <div class="modal" id="mPhoto"><div class="sheet">
   <img id="bigPhoto" alt="">
+  <div id="bigId" style="text-align:center;font-weight:700;letter-spacing:.1em;margin:6px 0"></div>
   <div class="btnrow">
     <a class="btn small" id="bigDl" style="text-decoration:none" target="_blank" rel="noopener" download>⬇ Download</a>
     <button class="btn alt small" id="bigPrint">🖨 Print</button>
@@ -2942,13 +2945,20 @@ async function loadAlbum(){
     items.forEach(it=>{
       const path=`v${it.version}/${it.public_id}.${it.format}`, img=document.createElement("img"); img.loading="lazy"; img.alt="";
       img.src=cld(`upload/c_limit,w_500,q_auto/${path}`);
-      img.onclick=()=>openBig(path); grid.append(img);
+      const id=String(it.public_id).split("/").pop().toUpperCase(), t=document.createElement("div"); t.className="tile"; t.dataset.id=id;
+      img.onclick=()=>openBig(path,id); t.append(img);
+      if(/^(VID-)?[A-Z0-9]{4}$/.test(id)){ const g=document.createElement("span"); g.className="pidTag"; g.textContent="#"+id; t.append(g); }
+      grid.append(t);
     });
+    filterAlbum();
   }catch(e){
     msg.innerHTML="Couldn't load the album ("+String(e.message||e).slice(0,40)+").<br><small>Host: check the cloud name and album name in the host settings, and that “Resource list” is NOT ticked in Cloudinary Settings → Security.</small>";
   }
 }
-function openBig(path){
+function filterAlbum(){ const q=($("#albFind").value||"").trim().toUpperCase(); document.querySelectorAll("#albumGrid .tile").forEach(t=>{ t.style.display=(!q||t.dataset.id.includes(q))?"":"none"; }); }
+$("#albFind").oninput=filterAlbum;
+function openBig(path,id){
+  { const e=$("#bigId"); if(e) e.textContent=/^(VID-)?[A-Z0-9]{4}$/.test(id||"")?"Photo ID #"+id:""; }
   $("#bigPhoto").src=cld(`upload/c_limit,w_1600,q_auto/${path}`);
   $("#bigDl").href=cld(`upload/fl_attachment/${path}`);
   $("#bigPrint").onclick=()=>printUrl(cld(`upload/c_limit,w_1800,q_auto/${path}`));
