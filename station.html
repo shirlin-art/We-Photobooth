@@ -94,7 +94,8 @@ function setPaper(){
 $("#paper").onchange = e => { st.paper=e.target.value; setPaper(); save(); };
 $("#copies").onchange = e => { st.copies=+e.target.value; save(); };
 
-const pidOf = it => String(it.public_id||"").split("/").pop().toUpperCase();
+const pidOf = it => String(it.public_id||"").split("/").pop().toUpperCase().replace(/_2$/,"");
+const isSheet = it => /_2$/i.test(String(it.public_id||""));
 function render(){
   const grid = $("#grid"); grid.innerHTML = "";
   const q=($("#find").value||"").trim().toUpperCase();
@@ -103,7 +104,7 @@ function render(){
     const img = document.createElement("img"); img.loading="lazy"; img.alt=""; img.src = url(it,400);
     const b = document.createElement("div"); b.className = "bar";
     const n = st.printed[it.public_id]||0, pending = queue.includes(it.public_id);
-    const lab = document.createElement("span"); lab.textContent = (/^[A-Z0-9]{4}$/.test(pidOf(it))?"#"+pidOf(it)+" · ":"")+new Date(it.created_at).toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"});
+    const lab = document.createElement("span"); lab.textContent = (/^[A-Z0-9]{4}$/.test(pidOf(it))?"#"+pidOf(it)+(isSheet(it)?" ×2 strips":"")+" · ":"")+new Date(it.created_at).toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"});
     const btn = document.createElement("button"); btn.textContent = n ? "Print again" : "Print";
     btn.onclick = () => enqueue(it.public_id, true);
     b.append(lab, btn); d.append(img, b);

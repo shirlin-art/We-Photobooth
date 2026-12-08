@@ -1353,7 +1353,8 @@ window.qrcode=function(t,l){var d=[],q=null;return{addData:function(s){d.push(s)
   #shutHint{text-align:center;font-size:13px;opacity:.75;margin-top:-4px}
 
   /* edit */
-  #cv{touch-action:none;border-radius:6px;box-shadow:0 8px 24px rgba(0,0,0,.25);background:#fff}
+  #cv{touch-action:none;background:#fff;display:block}
+  #cvWrap{overflow:hidden;border-radius:6px;box-shadow:0 8px 24px rgba(0,0,0,.25);background:#fff}
   .selbar{display:flex;gap:6px;justify-content:center;padding:6px 0;flex-wrap:wrap}
   .selbar button{background:#fff;border-radius:12px;padding:8px 12px;font-size:17px;box-shadow:0 2px 8px rgba(0,0,0,.12)}
   .panel{background:#fff;border-radius:18px 18px 0 0;margin:0 -12px;padding:8px 12px 4px;box-shadow:0 -4px 16px rgba(0,0,0,.08);min-width:0}
@@ -2151,6 +2152,8 @@ function rr(c,x,y,w,h,r){ c.beginPath(); c.moveTo(x+r,y); c.arcTo(x+w,y,x+w,y+h,
 function coverDraw(c, src, x,y,w,h, r){ const sw=src.width, sh=src.height, s=Math.max(w/sw,h/sh), dw=sw*s, dh=sh*s;
   c.save(); if(r) rr(c,x,y,w,h,r); else { c.beginPath(); c.rect(x,y,w,h); } c.clip(); c.drawImage(src, x+(w-dw)/2, y+(h-dh)/2, dw, dh); c.restore(); }
 function spaced(c, px){ if ("letterSpacing" in c) c.letterSpacing = px+"px"; }
+/* two-strip sheets: guests see and keep ONE strip; the print gets both */
+function oneStrip(cv){ if(!(state.layout&&state.layout.tile)) return cv; const t=document.createElement("canvas"); t.width=TW; t.height=cv.height; t.getContext("2d").drawImage(cv,0,0,TW,cv.height,0,0,TW,cv.height); return t; }
 function mkCanvas(w,h){ const c=document.createElement("canvas"); c.width=w; c.height=h; return c; }
 function rng(seed){ return ()=>{ seed|=0; seed=seed+0x6D2B79F5|0; let t=Math.imul(seed^seed>>>15,1|seed); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; }
 function fitText(c, text, tmpl, size, maxW){ let s=size; do{ c.font=tmpl.replace("{s}",s); if(c.measureText(text).width<=maxW) break; s-=4; }while(s>22); return s; }
@@ -2513,8 +2516,8 @@ function fitVF(){
 }
 function fitStage(){
   for (let [stage, el, pw, ph] of [[$("#edStage"), $("#cv"), 4, 4], [$("#ejectBox"), $("#finalImg"), 32, 90]]){
-    const r=stage.getBoundingClientRect(); if(!r.width) continue; if(stage.id==="ejectBox" && (cfg.st==="wood"||cfg.st==="red")) ph=cfg.st==="red"?136:150;
-    const k=Math.min((r.width-pw)/W,(r.height-ph)/H); el.style.width=(W*k)+"px"; el.style.height=(H*k)+"px";
+    const r=stage.getBoundingClientRect(); if(!r.width) continue; const WW=((el.id==="finalImg"||el.id==="cv")&&state.layout&&state.layout.tile)?TW:W; if(stage.id==="ejectBox" && (cfg.st==="wood"||cfg.st==="red")) ph=cfg.st==="red"?136:150;
+    const k=Math.min((r.width-pw)/WW,(r.height-ph)/H); const FW=el.id==="cv"?W:WW; el.style.width=(FW*k)+"px"; el.style.height=(H*k)+"px"; if(el.id==="cv"){ const w=$("#cvWrap"); if(w){ w.style.width=(WW*k)+"px"; w.style.height=(H*k)+"px"; } }
   }
 }
 window.addEventListener("resize",()=>{fitVF();fitStage();});
@@ -3122,7 +3125,7 @@ $("#selBar").onclick = e => {
   syncSel(); redraw();
 };
 
-const cv=$("#cv"), ptrs=new Map(); let drag=null, pinch=null, curHalf=0;
+const cv=$("#cv"), ptrs=new Map(); { const w=document.createElement("div"); w.id="cvWrap"; cv.parentNode.insertBefore(w,cv); w.append(cv); } let drag=null, pinch=null, curHalf=0;
 function pos(e){ const r=cv.getBoundingClientRect(); return {x:(e.clientX-r.left)*W/r.width, y:(e.clientY-r.top)*H/r.height}; }
 function hit(p){
   for(let i=state.objs.length-1;i>=0;i--){
@@ -3200,7 +3203,7 @@ let lastUploadKey="";
 function uploadFinal(canvas,dataUrl){
   if(!cloudOn()) return; const key=dataUrl.length+":"+dataUrl.slice(2000,2060)+dataUrl.slice(-60);
   if(key===lastUploadKey) return; lastUploadKey=key;
-  const id=state.pid; canvas.toBlob(b=>b&&enqueue(b,cfg.tg,"image",id),"image/jpeg",.92);
+  const id=state.pid+(state.layout&&state.layout.tile?"_2":""); canvas.toBlob(b=>b&&enqueue(b,cfg.tg,"image",id),"image/jpeg",.92);
 }
 const cld = p => `https://res.cloudinary.com/${encodeURIComponent(cfg.cn)}/image/${p}`;
 async function loadAlbum(){
@@ -3214,9 +3217,10 @@ async function loadAlbum(){
     msg.hidden=true;
     items.forEach(it=>{
       const path=`v${it.version}/${it.public_id}.${it.format}`, img=document.createElement("img"); img.loading="lazy"; img.alt="";
-      img.src=cld(`upload/c_limit,w_500,q_auto/${path}`);
-      const id=String(it.public_id).split("/").pop().toUpperCase(), t=document.createElement("div"); t.className="tile"; t.dataset.id=id;
-      img.onclick=()=>openBig(path,id); t.append(img);
+      const raw=String(it.public_id).split("/").pop().toUpperCase(), sheet=/_2$/.test(raw), id=raw.replace(/_2$/,"");
+      img.src=cld(`upload/${sheet?"c_crop,w_0.5,h_1.0,g_west/":""}c_limit,w_500,q_auto/${path}`); if(sheet) img.style.aspectRatio="1/3";
+      const t=document.createElement("div"); t.className="tile"; t.dataset.id=id;
+      img.onclick=()=>openBig(path,id,sheet); t.append(img);
       if(/^(VID-)?[A-Z0-9]{4}$/.test(id)){ const g=document.createElement("span"); g.className="pidTag"; g.textContent="#"+id; t.append(g); }
       grid.append(t);
     });
@@ -3227,10 +3231,10 @@ async function loadAlbum(){
 }
 function filterAlbum(){ const q=($("#albFind").value||"").trim().toUpperCase(); document.querySelectorAll("#albumGrid .tile").forEach(t=>{ t.style.display=(!q||t.dataset.id.includes(q))?"":"none"; }); }
 $("#albFind").oninput=filterAlbum;
-function openBig(path,id){
+function openBig(path,id,sheet){ const cr=sheet?"c_crop,w_0.5,h_1.0,g_west/":"";
   { const e=$("#bigId"); if(e) e.textContent=/^(VID-)?[A-Z0-9]{4}$/.test(id||"")?"Photo ID #"+id:""; }
-  $("#bigPhoto").src=cld(`upload/c_limit,w_1600,q_auto/${path}`);
-  $("#bigDl").href=cld(`upload/fl_attachment/${path}`);
+  $("#bigPhoto").src=cld(`upload/${cr}c_limit,w_1600,q_auto/${path}`);
+  $("#bigDl").href=cld(`upload/${cr}fl_attachment/${path}`);
   $("#bigPrint").onclick=()=>printUrl(cld(`upload/c_limit,w_1800,q_auto/${path}`));
   $("#mPhoto").classList.add("on");
 }
@@ -3239,12 +3243,12 @@ $("#goAlbum").onclick=openAlbum; $("#albumBtn").onclick=openAlbum; $("#albRefres
 $("#albBack").onclick=()=>show("sWelcome");
 
 /* ================= done / print / save ================= */
-let finalCanvas=null;
+let finalCanvas=null, showCanvas=null;
 $("#edDone").onclick = () => {
   state.sel=null; syncSel(); redraw();
   { const sm=mkCanvas(48,72); sm.getContext("2d").drawImage(exportCanvas(false),0,0,48,72); const sig=sm.toDataURL("image/png"); if(!state.pid||sig!==state.pidSig){ state.pid=newPid(); state.pidSig=sig; } }
   { const pb=$("#pidBadge"); $("#pidVal").textContent=state.pid; pb.hidden=false; }
-  finalCanvas=exportCanvas(); const url=finalCanvas.toDataURL("image/jpeg",.95); $("#finalImg").src=url;
+  finalCanvas=exportCanvas(); showCanvas=oneStrip(finalCanvas); const url=finalCanvas.toDataURL("image/jpeg",.95); $("#finalImg").src=showCanvas===finalCanvas?url:showCanvas.toDataURL("image/jpeg",.95); $("#printBtn").textContent=state.layout.tile?tr("🖨 Print 2 strips"):tr("🖨 Print");
   show("sDone"); $("#shareBtn").hidden = !(navigator.canShare && navigator.share);
   requestAnimationFrame(()=>requestAnimationFrame(startEject));
   setCloudStatus(""); uploadFinal(finalCanvas,url); try{ showBts(); }catch(e){}
@@ -3257,8 +3261,8 @@ function renderDesign(f,full){
   try{
     state.frame=f; if(fx!==state.filter){ state.filter=fx; state.raw.forEach((r,i)=>{ if(r) state.shots[i]=processShot(r); }); }
     baseDirty=true; ensureBase(); const e=exportCanvas(full?undefined:false);
-    if(full) return e;
-    const k=360/e.width, t=mkCanvas(360,Math.round(e.height*k)); t.getContext("2d").drawImage(e,0,0,t.width,t.height); return t;
+    if(full) return oneStrip(e);
+    const e1=oneStrip(e), k=360/e1.width, t=mkCanvas(360,Math.round(e1.height*k)); t.getContext("2d").drawImage(e1,0,0,t.width,t.height); return t;
   } finally{ state.frame=kf; state.filter=kfi; state.shots=ks; baseDirty=true; }
 }
 function dsgUpdate(){
@@ -3304,7 +3308,7 @@ $("#dsgSave").onclick=async()=>{
 
 $("#finalImg").addEventListener("click",e=>{
   if(!state.layout||!finalCanvas) return; const el=e.currentTarget, r=el.getBoundingClientRect(); if(!r.width) return;
-  let x=(e.clientX-r.left)/r.width*finalCanvas.width; const y=(e.clientY-r.top)/r.height*finalCanvas.height; if(state.layout.tile && x>=TW) x-=TW;
+  let x=(e.clientX-r.left)/r.width*(state.layout.tile?TW:finalCanvas.width); const y=(e.clientY-r.top)/r.height*finalCanvas.height; if(state.layout.tile && x>=TW) x-=TW;
   const i=state.layout.slots().findIndex(s=>x>=s.x&&x<=s.x+s.w&&y>=s.y&&y<=s.y+s.h); if(i<0) return;
   toast(tr("Retaking photo")+" "+(i+1)); openCamera([i]);
 });
@@ -3325,7 +3329,7 @@ function playWhirr(){
 }
 function startEject(){
   const card=$("#polaCard"), img=$("#finalImg"), fl=$("#polaFlash");
-  $("#polaCap").textContent=nameDate();
+  $("#polaCap").textContent=nameDate(); $("#polaCap").style.fontSize=(state.layout&&state.layout.tile)?"15px":"";
   card.classList.remove("eject"); img.classList.remove("develop"); fl.classList.remove("go"); card.style.transform=""; void card.offsetWidth;
   if(matchMedia("(prefers-reduced-motion: reduce)").matches){ card.style.transform="none"; return; }
   fl.classList.add("go"); card.classList.add("eject"); img.classList.add("develop"); playWhirr();
@@ -3354,12 +3358,12 @@ function printUrl(src){ const i=new Image(); i.crossOrigin="anonymous"; i.onload
 $("#printBtn").onclick = () => finalCanvas && printCanvas(finalCanvas);
 const toBlob = c => new Promise(r=>c.toBlob(r,"image/jpeg",.95));
 $("#saveBtn").onclick = async () => {
-  if(!finalCanvas) return; const blob=await toBlob(finalCanvas), url=URL.createObjectURL(blob);
+  if(!finalCanvas) return; const blob=await toBlob(showCanvas||finalCanvas), url=URL.createObjectURL(blob);
   const a=document.createElement("a"); a.href=url; a.download="photobooth.jpg"; document.body.append(a); a.click(); a.remove();
   toast("Saved! If nothing happened, press and hold the photo to save it.");
 };
 $("#shareBtn").onclick = async () => {
-  if(!finalCanvas) return; const blob=await toBlob(finalCanvas), file=new File([blob],"photobooth.jpg",{type:"image/jpeg"});
+  if(!finalCanvas) return; const blob=await toBlob(showCanvas||finalCanvas), file=new File([blob],"photobooth.jpg",{type:"image/jpeg"});
   try{ if(navigator.canShare({files:[file]})) await navigator.share({files:[file],title:names()}); else toast("Sharing isn't supported here."); }catch(e){}
 };
 
