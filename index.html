@@ -1553,6 +1553,34 @@ body.st-wood #sCam .ghost{font-size:13px;padding:4px 6px}
   body.st-wood #sCam #startBtn.shutter{width:210px;height:84px}
   #sCam #thumbs .th{width:64px;height:64px}
 }
+
+.eyeLbl,.bwToggle{display:none}
+/* ===== hand-drawn sketch style ===== */
+body.st-sketch .screen:not(#sEdit){background:radial-gradient(circle at 30% 18%,#f5f7ff,#dfe5fb 72%);color:#454862;font-family:Caveat,Quicksand,cursive;font-size:20px}
+body.st-sketch .screen:not(#sEdit) .ghost,body.st-sketch #camTitle{color:#454862}
+body.st-sketch #sWelcome .deco{display:none}
+body.st-sketch #sWelcome h1{color:#454862;text-shadow:none}
+body.st-sketch #sWelcome .date,body.st-sketch #sWelcome p{color:#6a6e8e}
+body.st-sketch .btn{background:transparent;color:#454862;border:3px solid #454862;border-radius:255px 15px 225px 15px/15px 225px 15px 255px;font:700 24px Caveat,cursive;letter-spacing:.02em;text-transform:none;box-shadow:4px 4px 0 rgba(69,72,98,.22)}
+body.st-sketch .btn:active{transform:translate(2px,2px);box-shadow:2px 2px 0 rgba(69,72,98,.22)}
+body.st-sketch .camfx button,body.st-sketch #sCam .modes button{background:transparent;color:#454862;border:2px solid #454862;border-radius:255px 12px 225px 12px/12px 225px 12px 255px;font:700 18px Caveat,cursive}
+body.st-sketch .camfx button.on,body.st-sketch #sCam .modes button.on{background:#454862;color:#eef0ff}
+body.st-sketch #sCam #vf{border:3px solid #454862;border-radius:4px;box-shadow:0 0 0 5px #e4e8fb,0 0 0 8px #454862}
+body.st-sketch #camTitle{border:2px solid #454862;border-radius:255px 12px 225px 12px/12px 225px 12px 255px;padding:2px 16px;font-size:22px;font-weight:700}
+body.st-sketch #camTitle{font-size:19px!important;white-space:nowrap}body.st-sketch #sCam .top .ghost{font-size:15px;white-space:nowrap;padding:4px 6px}
+body.st-sketch .eyeLbl{display:block;text-align:center;font:700 24px Caveat,cursive;color:#6a6e8e;margin:2px 0 0}
+body.st-sketch .bwToggle{display:flex;justify-content:center;align-items:center;gap:12px;font:700 24px Caveat,cursive;margin:6px 0 2px}
+.swt{width:66px;height:34px;border:3px solid #454862;border-radius:20px;background:transparent;position:relative;padding:0}
+.swt i{position:absolute;top:2px;left:3px;width:22px;height:22px;border:3px solid #454862;border-radius:50%;background:#e4e8fb;transition:left .2s}
+.swt.on i{left:33px}
+body.st-sketch #thumbs .th{border:2px solid #454862;border-radius:4px;background:rgba(255,255,255,.55)}
+body.st-sketch #startBtn.shutter{width:200px;height:58px;border-radius:255px 15px 225px 15px/15px 225px 15px 255px;background:transparent;border:3px solid #454862;box-shadow:4px 4px 0 rgba(69,72,98,.22);font-size:0}
+body.st-sketch #startBtn.shutter::after{content:"take photo 📷";font:700 26px Caveat,cursive;color:#454862}
+body.st-sketch .steps{background:transparent;border:3px solid #454862;border-radius:255px 15px 225px 15px/15px 225px 15px 255px;color:#454862;font-size:22px}
+body.st-sketch #ejectBox,body.st-sketch #doneStage{border-color:#454862}
+body.st-sketch .retakeHint,body.st-sketch #cloudStatus,body.st-sketch #pidBadge{color:#454862}
+body.st-sketch #btsCard{background:transparent;border:2px dashed #454862;color:#454862}
+@media (min-width:900px) and (orientation:landscape){ .eyeLbl{display:none!important} body.st-sketch #sCam .bwToggle{grid-column:2} body.st-sketch #sCam #startBtn.shutter{width:240px} }
 </style>
 <style id="pageStyle">@page{size:4in 6in;margin:0}</style>
 </head>
@@ -1586,6 +1614,7 @@ body.st-wood #sCam .ghost{font-size:13px;padding:4px 6px}
   <div class="top"><button class="ghost" id="camBack">←</button><div id="camTitle"></div><span style="display:flex;gap:4px"><button class="ghost" id="mirBtn">🪞 Mirror: on</button><button class="ghost" id="flip">🔄 Flip</button></span></div>
   <div class="boothTop"><i class="lamp"></i><div class="plaque">PHOTOBOOTH</div><i class="lamp"></i></div>
   <div class="steps"><b>How it works</b><ol><li>Press the big button (or Space)</li><li>Pose! The photos are taken one after another</li><li>Pick a look, decorate, then tap Done to print</li></ol></div>
+  <div class="eyeLbl">eye level ↓</div>
   <div class="stage" id="camStage">
     <div id="vf">
       <video id="vid" playsinline muted autoplay></video>
@@ -1603,6 +1632,7 @@ body.st-wood #sCam .ghost{font-size:13px;padding:4px 6px}
     </div>
   </div>
   <div class="camfx"><button id="bBtn">✨ Beauty</button><button id="burstBtn">⚡ Auto burst</button><button id="sndBtn">🔊</button></div>
+  <div class="bwToggle"><span>b&amp;w</span><button id="bwSw" class="swt" aria-label="Black and white or colour"><i></i></button><span>color</span></div>
   <div class="modes" id="modes"></div>
   <div id="thumbs"></div><div class="trayLbl">PHOTOS HERE</div>
   <div class="bottom"><button class="btn shutter" id="startBtn" aria-label="Start">Start 📸</button></div>
@@ -1704,7 +1734,7 @@ body.st-wood #sCam .ghost{font-size:13px;padding:4px 6px}
   <label>Logo position<select id="hLp"><option value="">Bottom centre</option><option value="bl">Bottom left</option><option value="br">Bottom right</option><option value="tl">Top left</option><option value="tc">Top centre</option><option value="tr">Top right</option><option value="off">Don't add automatically</option></select></label>
   <p class="small-note">Guests can still drag a logo, make it bigger or smaller, or delete it on the edit screen.</p>
   </div>
-  <div class="hostonly"><label>Photobooth style<select id="hSt"><option value="">Classic (soft &amp; pretty)</option><option value="wood">Wooden retro photobooth</option></select></label>
+  <div class="hostonly"><label>Photobooth style<select id="hSt"><option value="">Classic (soft &amp; pretty)</option><option value="wood">Wooden retro photobooth</option><option value="sketch">Hand-drawn sketch</option></select></label>
   <label style="display:flex;align-items:center;gap:8px;margin-top:8px"><input type="checkbox" id="hBw"> Two-strip sheets: second strip in black &amp; white</label>
   <label style="display:flex;align-items:center;gap:8px;margin-top:8px"><input type="checkbox" id="hPi"> Print the photo ID on the photo</label>
   <p class="small-note">Every photo always gets its own short ID (shown on the result screen and used as the file name in the album and print station). Tick this to also print a small ID in the corner.</p>
@@ -2195,7 +2225,7 @@ function setMode(m){
   state.frame = frameById(MODE_FRAME[m]||"theme"); baseDirty=true; previewFx();
 }
 function previewFx(){
-  const B=state.beauty, m=modeOf();
+  const B=state.beauty, m=modeOf(); { const sw=$("#bwSw"); if(sw) sw.classList.toggle("on",m!=="booth"); }
   const sc=$("#sCam"); Object.keys(LOOKS).forEach(k=>sc.classList.toggle("mode-"+(k==="none"?"clean":k),k===(m==="clean"?"none":m)));
   document.querySelectorAll("#modes button").forEach(b=>b.classList.toggle("on",b.dataset.m===m));
   const mf = m==="ccd" ? "contrast(1.12) saturate(1.25) brightness(1.05)" : m==="film" ? "sepia(.22) contrast(.95) saturate(.88) brightness(1.03)" : m==="bw" ? "grayscale(1) contrast(1.12)" : m==="retro" ? "sepia(.5) contrast(.9) saturate(.9)" : m==="warm" ? "sepia(.15) saturate(1.1)" : (LOOKS[m]&&LOOKS[m].css)||"";
@@ -2383,6 +2413,7 @@ function syncBeauty(){ const b=$("#bBtn"); if(!b) return; const B=state.beauty; 
 let burstOn=true; try{ burstOn=localStorage.getItem("pbburst")!=="0"; }catch(e){}
 $("#bBtn").onclick=()=>{ const body=$("#bPanelBody"); body.innerHTML=""; body.append(beautyControls(true,previewFx)); $("#bPanel").classList.add("on"); };
 document.addEventListener("keydown",e=>{ if((e.code==="Space"||e.key==="Enter") && $("#sCam").classList.contains("active") && !$("#startBtn").hidden && !e.target.closest("input,select,textarea,button")){ e.preventDefault(); $("#startBtn").click(); } });
+$("#bwSw").onclick=()=>{ setMode(modeOf()==="booth"?"boothc":"booth"); };
 $("#bClose").onclick=()=>$("#bPanel").classList.remove("on");
 $("#burstBtn").onclick=()=>{ burstOn=!burstOn; try{ localStorage.setItem("pbburst",burstOn?"1":"0"); }catch(e){} syncBeauty(); toast(burstOn?tr("Auto burst on: the photos are taken one after another"):tr("Auto burst off: a full countdown for every photo")); };
 $("#flip").onclick = () => { facing = facing==="user" ? "environment" : "user"; startCam(); };
@@ -3069,7 +3100,7 @@ $("#againBtn").onclick = () => {
   state.filter="none"; state.frame=THEME; state.beauty={on:true,sm:40,co:30,cl:0,tone:1}; show("sWelcome");
 };
 
-function applyStyle(){ document.body.classList.toggle("st-wood",cfg.st==="wood");
+function applyStyle(){ document.body.classList.toggle("st-wood",cfg.st==="wood"); document.body.classList.toggle("st-sketch",cfg.st==="sketch");
   try{ const th=$("#thumbs"), lb=document.querySelector(".trayLbl"), sc=$("#sCam"), cs=$("#camStage");
     if(cfg.st==="wood"){ cs.append(lb,th); } else { const bt=sc.querySelector(".bottom"); sc.insertBefore(th,bt); sc.insertBefore(lb,bt); } }catch(e){} }
 applyStyle();
