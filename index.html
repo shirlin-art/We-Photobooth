@@ -1585,6 +1585,43 @@ body.st-sketch #btsCard{background:transparent;border:2px dashed #454862;color:#
 .picBadge{position:absolute;right:2px;top:-6px;z-index:6;min-width:76px;max-width:110px;padding:14px 10px;text-align:center;font:700 21px/1.05 Caveat,cursive;color:#454862;background:#eef0ff;border:3px solid #454862;border-radius:52% 48% 50% 50%/50% 52% 48% 50%;transform:rotate(8deg);box-shadow:3px 3px 0 rgba(69,72,98,.25);pointer-events:none}
 body.st-wood .picBadge{background:linear-gradient(180deg,#f3dc8e,#c49a3d);border-color:#6e4f14;color:#2b1a08;font-family:"Special Elite",serif;font-size:15px}
 #camStage{position:relative}
+
+/* retro red-curtain booth */
+body.st-red .screen:not(#sEdit){background:repeating-linear-gradient(90deg,rgba(0,0,0,.34) 0 3px,rgba(255,255,255,0) 3px 22px,rgba(255,120,120,.10) 22px 25px,rgba(0,0,0,0) 25px 46px),linear-gradient(180deg,#5b0a14,#8a1422 45%,#4a0710)!important;color:#f6e7c8}
+body.st-red #sCam.screen{background:repeating-linear-gradient(90deg,rgba(0,0,0,.34) 0 3px,rgba(255,255,255,0) 3px 22px,rgba(255,120,120,.10) 22px 25px,rgba(0,0,0,0) 25px 46px),linear-gradient(180deg,#5b0a14,#8a1422 45%,#4a0710)!important}
+body.st-red #sCam::before{background:linear-gradient(180deg,rgba(0,0,0,.55),transparent 14%,transparent 86%,rgba(0,0,0,.5))!important}
+body.st-red .boothTop .plaque{background:linear-gradient(180deg,#f6e2a0,#c9a24a 55%,#8c6a22);color:#3a2508;font-family:"Cormorant Garamond","Playfair Display",Georgia,serif;font-style:italic;letter-spacing:.12em;text-indent:0;border-radius:4px;box-shadow:inset 0 1px 0 #fff6cf,0 0 0 3px #4a2c08,0 6px 14px rgba(0,0,0,.5);font-size:20px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.st-red .lamp{background:#ffcf5a;box-shadow:0 0 12px 3px rgba(255,200,90,.7)}
+body.st-red #sCam #vf{border-radius:3px;box-shadow:0 0 0 7px #d9b45a,0 0 0 10px #7a5516,0 0 0 13px #f2d98a,0 14px 34px rgba(0,0,0,.7)}
+body.st-red #sCam #vf::after{box-shadow:inset 0 0 0 2px rgba(255,235,170,.6),inset 0 0 40px rgba(0,0,0,.35)}
+body.st-red #thumbs{background:rgba(60,5,12,.85);border:2px solid #d9b45a}
+body.st-red .trayLbl{color:#f2d98a}
+body.st-red #sCam #count{font-family:"Playfair Display",Georgia,serif;color:#fff3d6;text-shadow:0 4px 0 #5b0a14,0 0 30px rgba(0,0,0,.8)}
+body.st-red .camfx{background:linear-gradient(180deg,#f6e2a0,#c9a24a);box-shadow:inset 0 1px 0 #fff6cf,0 3px 8px rgba(0,0,0,.5)}
+body.st-red #sCam .modes button{background:rgba(60,5,12,.8);color:#f6e7c8;border:1.5px solid #d9b45a;font-family:"Cormorant Garamond",Georgia,serif;font-style:italic}
+body.st-red #sCam .modes button.on{background:linear-gradient(180deg,#f6e2a0,#c9a24a);color:#3a2508}
+body.st-red .bwToggle{display:flex;justify-content:center;align-items:center;gap:12px;font:italic 700 16px "Cormorant Garamond",Georgia,serif;color:#f6e7c8;margin:6px 0 2px}
+body.st-red .swt{border-color:#d9b45a}body.st-red .swt i{border-color:#d9b45a;background:#f6e2a0}
+body.st-red #startBtn.shutter{width:104px;height:104px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#cfe3ff 40%,#8fb0e6);border:5px solid #d9b45a;box-shadow:0 0 0 3px #4a2c08,0 8px 18px rgba(0,0,0,.6),inset 0 -6px 10px rgba(60,90,160,.35);font-size:0;position:relative}
+body.st-red #startBtn.shutter::after{content:"START";font:700 15px "Special Elite",Georgia,serif;letter-spacing:.14em;color:#2c3e66}
+body.st-red #startBtn.shutter::before{content:"PRESS";position:absolute;top:-22px;left:0;right:0;text-align:center;font:700 12px "Special Elite",Georgia,serif;letter-spacing:.22em;color:#f2d98a}
+body.st-red #sCam .bottom{justify-content:center;padding-top:26px}
+body.st-red .btn:not(.shutter){background:linear-gradient(180deg,#f6e2a0,#c9a24a 55%,#8c6a22);color:#3a2508;border:2px solid #4a2c08}
+body.st-red .btn.alt{background:linear-gradient(180deg,#fff,#cfe3ff 50%,#8fb0e6);color:#2c3e66}
+body.st-red #doneStage::before{content:"PHOTOS DELIVERED HERE ⬇";background:#e9e4d6;color:#2b2118;border:3px solid #8c8f94}
+body.st-red .bpanel{background:linear-gradient(180deg,#6b0f1c,#3d0610);border:2px solid #d9b45a}
+body.st-red #sLayout h2,body.st-red #sAlbum #albumMsg{color:#fff3d6}
+body.st-red #sWelcome h1{color:#fff3d6;text-shadow:0 3px 0 #3d0610,0 7px 16px rgba(0,0,0,.6)}
+body.st-red #sWelcome .deco{display:none}
+body.st-red #sWelcome .date{color:#f2d98a}
+body.st-red #sWelcome p,body.st-red #sWelcome .tag,body.st-red #sWelcome .small-note,body.st-red .screen:not(#sEdit) .ghost,body.st-red .retakeHint,body.st-red #cloudStatus{color:#f6e7c8}
+body.st-red .picBadge{background:linear-gradient(180deg,#f6e2a0,#c9a24a);border-color:#4a2c08;color:#3a2508}
+body.st-red #sCam{overflow:hidden}
+.curtain{display:none}
+body.st-red .curtain{display:block;position:absolute;top:0;bottom:0;width:51%;z-index:40;pointer-events:none;background:repeating-linear-gradient(90deg,#4a0710 0 14px,#7a111f 14px 28px,#4a0710 28px 40px);box-shadow:0 0 30px rgba(0,0,0,.7);transition:transform 1.3s cubic-bezier(.6,.05,.2,1)}
+body.st-red .curtain.l{left:0;transform:translateX(-100%)}
+body.st-red .curtain.r{right:0;transform:translateX(100%)}
+body.st-red #sCam.curtainShut .curtain.l,body.st-red #sCam.curtainShut .curtain.r{transform:none;transition:none}
 </style>
 <style id="pageStyle">@page{size:4in 6in;margin:0}</style>
 </head>
@@ -1614,7 +1651,7 @@ body.st-wood .picBadge{background:linear-gradient(180deg,#f3dc8e,#c49a3d);border
   <div id="layouts"></div>
 </section>
 
-<section id="sCam" class="screen mode-clean">
+<section id="sCam" class="screen mode-clean"><i class="curtain l"></i><i class="curtain r"></i>
   <div class="top"><button class="ghost" id="camBack">←</button><div id="camTitle"></div><span style="display:flex;gap:4px"><button class="ghost" id="mirBtn">🪞 Mirror: on</button><button class="ghost" id="flip">🔄 Flip</button></span></div>
   <div class="boothTop"><i class="lamp"></i><div class="plaque">PHOTOBOOTH</div><i class="lamp"></i></div>
   <div class="steps"><b>How it works</b><ol><li>Press the big button (or Space)</li><li>Pose! The photos are taken one after another</li><li>Pick a look, decorate, then tap Done to print</li></ol></div>
@@ -1738,7 +1775,7 @@ body.st-wood .picBadge{background:linear-gradient(180deg,#f3dc8e,#c49a3d);border
   <label>Logo position<select id="hLp"><option value="">Bottom centre</option><option value="bl">Bottom left</option><option value="br">Bottom right</option><option value="tl">Top left</option><option value="tc">Top centre</option><option value="tr">Top right</option><option value="off">Don't add automatically</option></select></label>
   <p class="small-note">Guests can still drag a logo, make it bigger or smaller, or delete it on the edit screen.</p>
   </div>
-  <div class="hostonly"><label>Photobooth style<select id="hSt"><option value="">Classic (soft &amp; pretty)</option><option value="wood">Wooden retro photobooth</option><option value="sketch">Hand-drawn sketch</option></select></label>
+  <div class="hostonly"><label>Photobooth style<select id="hSt"><option value="">Classic (soft &amp; pretty)</option><option value="wood">Wooden retro photobooth</option><option value="red">Retro red-curtain booth</option><option value="sketch">Hand-drawn sketch</option></select></label>
   <label>Fun badge on the camera<input id="hBd" maxlength="24" placeholder="e.g. RM0 = 4 pics"></label>
   <p class="small-note">A little circle badge on the camera screen. Leave empty for "4 pics" in the sketch style and no badge in other styles. Use " = " to split lines, like "RM0 = 4 pics".</p>
   <label style="display:flex;align-items:center;gap:8px;margin-top:8px"><input type="checkbox" id="hBw"> Two-strip sheets: second strip in black &amp; white</label>
@@ -2358,7 +2395,7 @@ function fitVF(){
 }
 function fitStage(){
   for (let [stage, el, pw, ph] of [[$("#edStage"), $("#cv"), 4, 4], [$("#ejectBox"), $("#finalImg"), 32, 90]]){
-    const r=stage.getBoundingClientRect(); if(!r.width) continue; if(stage.id==="ejectBox" && cfg.st==="wood") ph=150;
+    const r=stage.getBoundingClientRect(); if(!r.width) continue; if(stage.id==="ejectBox" && (cfg.st==="wood"||cfg.st==="red")) ph=150;
     const k=Math.min((r.width-pw)/W,(r.height-ph)/H); el.style.width=(W*k)+"px"; el.style.height=(H*k)+"px";
   }
 }
@@ -2381,14 +2418,16 @@ function stopCam(){ btsDiscard(); { const sc=document.querySelector("#sCam"); if
 
 function openCamera(indices){
   pending = indices.slice(); token++;
+  const sc=$("#sCam"); if(cfg.st==="red"){ sc.classList.add("curtainShut"); }
   show("sCam"); $("#startBtn").hidden=false; previewFx(); renderThumbs(); startCam();
+  if(cfg.st==="red") setTimeout(()=>{ void sc.offsetWidth; sc.classList.remove("curtainShut"); },350);
 }
 function updateBadge(){
   const b=$("#picBadge"); if(!b||!state.layout) return; const sk=cfg.st==="sketch", txt=cfg.bd||(sk?state.layout.n+" pics":"");
   b.hidden=!txt; if(!txt) return; b.textContent=""; txt.split(/\s*=\s*/).forEach((t,i,a)=>{ if(i){ b.append(document.createElement("br")); b.append("="); b.append(document.createElement("br")); } b.append(t); });
 }
 function updateCamUI(){
-  updateBadge();
+  updateBadge(); try{ const pl=document.querySelector("#sCam .boothTop .plaque"); if(pl) pl.textContent=cfg.st==="red"?names().toUpperCase():"PHOTOBOOTH"; }catch(e){}
   const n=state.layout.n, done=state.shots.filter(Boolean).length, single = pending.length===1 && done===n;
   $("#camTitle").textContent = single ? "Retake photo "+(pending[0]+1) : `Photo ${Math.min(n, pending.length? pending[0]+1 : n)} of ${n}`;
   const sb=$("#startBtn"); sb.classList.toggle("shutter", camOK);
@@ -2498,7 +2537,7 @@ function sfxWA(kind){
     const tone=(f,d,type,vol,t0)=>{ const o=ac.createOscillator(), g=ac.createGain(); o.type=type; o.frequency.value=f; g.gain.setValueAtTime(0,t0); g.gain.linearRampToValueAtTime(vol,t0+.005); g.gain.exponentialRampToValueAtTime(.0001,t0+d); o.connect(g); g.connect(ac.destination); o.start(t0); o.stop(t0+d+.02); };
     const click=(d,vol,t0,hp)=>{ const n=Math.floor(ac.sampleRate*d), buf=ac.createBuffer(1,n,ac.sampleRate), ch=buf.getChannelData(0); for(let i=0;i<n;i++) ch[i]=(Math.random()*2-1)*Math.pow(1-i/n,3);
       const src=ac.createBufferSource(); src.buffer=buf; const f=ac.createBiquadFilter(); f.type="highpass"; f.frequency.value=hp; const g=ac.createGain(); g.gain.value=vol; src.connect(f); f.connect(g); g.connect(ac.destination); src.start(t0); };
-    if(kind==="tick"){ if(cfg.st==="wood"){ tone(520,.09,"triangle",.5,t); tone(260,.12,"sine",.4,t); } else tone(880,.1,"sine",.35,t); }
+    if(kind==="tick"){ if(cfg.st==="wood"||cfg.st==="red"){ tone(520,.09,"triangle",.5,t); tone(260,.12,"sine",.4,t); } else tone(880,.1,"sine",.35,t); }
     else if(kind==="go"){ tone(1320,.22,"sine",.35,t); }
     else if(kind==="shutter"){ click(.035,.9,t,1800); tone(180,.05,"square",.12,t); click(.06,.7,t+.07,900); tone(120,.07,"square",.1,t+.07); }
   }catch(e){}
@@ -2526,7 +2565,7 @@ function sfxUnlock(){   /* must run inside a tap: lets the audio play later duri
   ["tick","tickw","shutter"].forEach(k=>{ const P=(sfxAudio(k),audPool[k]); if(!P) return; P.a.forEach(a=>{ try{ a.muted=true; const p=a.play(); const back=()=>{ try{ a.pause(); a.currentTime=0; a.muted=false; }catch(e){} }; if(p&&p.then) p.then(back).catch(()=>{ a.muted=false; }); else back(); }catch(e){} }); });
 }
 function sfx(kind){
-  if(!sndOn) return; const key=kind==="tick"&&cfg.st==="wood"?"tickw":kind, a=sfxAudio(key);
+  if(!sndOn) return; const key=kind==="tick"&&(cfg.st==="wood"||cfg.st==="red")?"tickw":kind, a=sfxAudio(key);
   if(a){ try{ a.muted=false; a.currentTime=0; const p=a.play(); if(p&&p.catch) p.catch(()=>sfxWA(kind)); return; }catch(e){} }
   sfxWA(kind);
 }
@@ -3111,9 +3150,9 @@ $("#againBtn").onclick = () => {
   state.filter="none"; state.frame=THEME; state.beauty={on:true,sm:40,co:30,cl:0,tone:1}; show("sWelcome");
 };
 
-function applyStyle(){ document.body.classList.toggle("st-wood",cfg.st==="wood"); document.body.classList.toggle("st-sketch",cfg.st==="sketch");
+function applyStyle(){ document.body.classList.toggle("st-wood",cfg.st==="wood"||cfg.st==="red"); document.body.classList.toggle("st-red",cfg.st==="red"); document.body.classList.toggle("st-sketch",cfg.st==="sketch");
   try{ const th=$("#thumbs"), lb=document.querySelector(".trayLbl"), sc=$("#sCam"), cs=$("#camStage");
-    if(cfg.st==="wood"){ cs.append(lb,th); } else { const bt=sc.querySelector(".bottom"); sc.insertBefore(th,bt); sc.insertBefore(lb,bt); } }catch(e){} }
+    if(cfg.st==="wood"||cfg.st==="red"){ cs.append(lb,th); } else { const bt=sc.querySelector(".bottom"); sc.insertBefore(th,bt); sc.insertBefore(lb,bt); } }catch(e){} }
 applyStyle();
 const isStandalone = () => matchMedia("(display-mode: standalone)").matches || navigator.standalone;
 async function printCanvas(c){
