@@ -12,6 +12,7 @@ var T = {   /* "English": [中文, Bahasa Melayu] */
 "Making your strips photo…":["正在制作相条照片…","Sedang membuat foto jalur…"],"Couldn't make the picture":["无法生成图片","Tidak dapat membuat gambar"],"🎞 Strips photo":["🎞 相条照","🎞 Foto jalur"],
 "How it works":["使用方法","Cara guna"],"Press the big button (or Space)":["按下大按钮（或空格键）","Tekan butang besar (atau Space)"],"Pose! The photos are taken one after another":["摆姿势！照片会连续拍摄","Bergaya! Foto diambil satu demi satu"],"Pick a look, decorate, then tap Done to print":["选择滤镜、装饰，然后点击完成打印","Pilih gaya, hias, kemudian ketik Selesai untuk cetak"],
 "Two-strip sheets: second strip in black & white":["双条版：第二条使用黑白","Helaian dua jalur: jalur kedua hitam putih"],
+"🎞 Booth B&W":["🎞 相亭黑白","🎞 Booth H&P"],"🎞 Booth Colour":["🎞 相亭彩色","🎞 Booth Berwarna"],"Booth strips ×2 · 4 photos":["相亭相条 ×2 · 4张","Jalur booth ×2 · 4 foto"],"classic photobooth strips ×2, cut in half":["经典相亭相条 ×2，对半剪开","jalur photobooth klasik ×2, dipotong dua"],"Booth Strip":["相亭相条","Jalur Booth"],
 /* v35: beauty tools, burst, behind-the-scenes, wooden style */
 "✨ Beauty":["✨ 美颜","✨ Kecantikan"],"✨ Beauty: off":["✨ 美颜：关","✨ Kecantikan: mati"],"Smooth":["磨皮","Licin"],"Conceal":["遮瑕","Tutup cela"],"Clarify":["清晰","Jelas"],"Skin tone":["肤色","Warna kulit"],
 "Original":["原图","Asal"],"Natural":["自然","Semula jadi"],"Classic":["经典","Klasik"],"Flawless":["无瑕","Sempurna"],"Matte":["哑光","Matte"],"Glossy":["水润光泽","Berkilat"],"Radiance":["焕彩","Berseri"],

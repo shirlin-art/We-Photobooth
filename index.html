@@ -1844,6 +1844,7 @@ const FRAMES = [
   {id:"post", cat:"col", name:"Social Post", bg:"#ffffff", ink:"#111111", accent:"#dbdbdb", slot:"#ffffff", deco:"post", pad:0, nostroke:true, noHead:true, nofoot:true},
   {id:"gloss", cat:"col", name:"Gloss Black", bg:"#0b0b0e", ink:"#ffffff", accent:"#ffffff", slot:"#f4f4f4", deco:"gloss", pad:8, nostroke:true},
   {id:"doodle", cat:"col", name:"Sticker Doodle", bg:["#ffe3ee","#e3f2ff"], ink:"#222222", accent:"#ff6fa5", slot:"#ffffff", deco:"doodle", pad:10, nofoot:true, nameFont:'700 {s}px Caveat, cursive', nameSize:150},
+  {id:"boothstrip", cat:"col", name:"Booth Strip", bg:"#0b0b0b", ink:"#8a8a8a", accent:"#0b0b0b", slot:"#000000", deco:"plain", pad:0, nostroke:true, noHead:true},
   {id:"white", cat:"col", name:"Clean White", bg:"#ffffff", ink:"#222222", accent:"#bbbbbb", slot:"#ffffff", deco:"plain", pad:0, nostroke:true},
   /* wedding */
   {id:"theme", cat:"wed", name:"My Theme", deco:"double"},
@@ -1896,6 +1897,7 @@ const LAYOUTS = [
   {id:"grid6b", name:"3 × 2", sub:"6 photos", n:6, slots:()=>{const w=(AW-2*G)/3,h=(AH-G)/2; const o=[]; for(let r=0;r<2;r++) for(let q=0;q<3;q++) o.push({x:AX+q*(w+G),y:AY+r*(h+G),w,h}); return o;}},
   {id:"grid8", name:"2 × 4", sub:"8 photos", n:8, slots:()=>{const w=(AW-G)/2,h=(AH-3*G)/4; const o=[]; for(let r=0;r<4;r++) for(let q=0;q<2;q++) o.push({x:AX+q*(w+G),y:AY+r*(h+G),w,h}); return o;}},
   {id:"grid9", name:"3 × 3", sub:"9 photos", n:9, slots:()=>{const w=(AW-2*G)/3,h=(AH-2*G)/3; const o=[]; for(let r=0;r<3;r++) for(let q=0;q<3;q++) o.push({x:AX+q*(w+G),y:AY+r*(h+G),w,h}); return o;}},
+  {id:"booth4x2", name:"Booth strips ×2 · 4 photos", sub:"classic photobooth strips ×2, cut in half", n:4, tile:true, slots:()=>{const w=520,h=400,g=20,x=(TW-w)/2; return [0,1,2,3].map(i=>({x,y:44+i*(h+g),w,h}));}},
   {id:"hero", name:"1 big + 2", sub:"3 photos", n:3, slots:()=>{const bh=860,sh=AH-bh-G,w=(AW-G)/2;
     return [{x:AX,y:AY,w:AW,h:bh},{x:AX,y:AY+bh+G,w,h:sh},{x:AX+w+G,y:AY+bh+G,w,h:sh}];}}
 ];
@@ -1976,6 +1978,8 @@ const LOOKS={
   inst:{n:"📸 Instant",css:"contrast(.92) saturate(1.1) brightness(1.1) sepia(.1)",p:{s:1.1,c:.92,b:8,lift:14,sh:[2,6,0],hi:[12,10,-8],g:[1.02,1.03,.96],v:.25,n:12,leak:.25}},
   leak:{n:"🔥 Light leak",css:"sepia(.2) saturate(1.3) contrast(1.05)",p:{s:1.2,c:1.05,b:2,hi:[14,4,-8],v:.2,n:14,leak:.9}},
   gr:{n:"📷 GR III",css:"contrast(1.22) saturate(.8) brightness(1.02)",p:{s:.8,c:1.22,b:0,lift:6,sh:[-10,0,12],hi:[6,4,-2],g:[1,1,1.02],v:.22,n:14}},
+  booth:{n:"🎞 Booth B&W",css:"grayscale(1) contrast(1.05) brightness(1.08)",p:{mono:1,c:1.03,b:8,lift:18,v:.3,n:24,dust:1}},
+  boothc:{n:"🎞 Booth Colour",css:"contrast(1.05) saturate(.9) sepia(.12) brightness(1.06)",p:{s:.88,c:1.04,b:5,lift:12,sh:[4,0,-4],hi:[8,2,-6],g:[1.02,1,.96],v:.26,n:20,dust:1}},
   grbw:{n:"⬛ GR B&W",css:"grayscale(1) contrast(1.45) brightness(1.02)",p:{mono:1,c:1.45,b:-4,lift:4,v:.3,n:30}},
   gold:{n:"🌅 Gold",css:"sepia(.25) saturate(1.3) contrast(1.05) brightness(1.06)",p:{s:1.2,c:1.06,b:6,sh:[8,2,-8],hi:[14,8,-10],g:[1.04,1.01,.93],v:.18,n:12}},
   fuji:{n:"🍃 Fuji",css:"saturate(1.15) contrast(1.1) hue-rotate(-6deg)",p:{s:1.12,c:1.1,b:0,sh:[-12,10,4],hi:[-2,6,10],g:[.97,1.04,1.01],v:.15,n:10}},
@@ -1986,7 +1990,7 @@ const LOOKS={
   sunset:{n:"🌇 Sunset",css:"sepia(.3) saturate(1.45) contrast(1.05) hue-rotate(-12deg)",p:{s:1.3,c:1.05,b:2,sh:[10,-4,-6],hi:[22,6,-18],g:[1.08,.98,.88],v:.25,n:8}},
   bw:{n:"⚫ B&W"}, warm:{n:"☀️ Warm"}, soft:{n:"☁️ Soft"}
 };
-const CAM_LOOKS=["none","dazz","y1984","digi","inst","leak","gr","grbw","ccd","film","retro","gold","fuji","polaroid","cinema","fade","dreamy","sunset","bw"];
+const CAM_LOOKS=["none","booth","boothc","dazz","y1984","digi","inst","leak","gr","grbw","ccd","film","retro","gold","fuji","polaroid","cinema","fade","dreamy","sunset","bw"];
 const modeOf = () => state.filter==="none" ? "clean" : state.filter;
 
 
@@ -2174,7 +2178,10 @@ function processShot(raw0){
       d[i]=r; d[i+1]=g; d[i+2]=b;
     }
   }
-  x.putImageData(img,0,0); return c;
+  x.putImageData(img,0,0);
+  if(lk&&lk.dust){ const k=Math.max(.6,w/1000); for(let i=0;i<80;i++){ const dark=Math.random()<.35; x.fillStyle=dark?"rgba(0,0,0,"+(.25+Math.random()*.4)+")":"rgba(255,255,255,"+(.3+Math.random()*.45)+")"; const sz=(.8+Math.random()*2.6)*k; x.beginPath(); x.ellipse(Math.random()*w,Math.random()*h,sz,sz*(.5+Math.random()),Math.random()*3,0,7); x.fill(); }
+    for(let i=0;i<5;i++){ x.strokeStyle="rgba(255,255,255,"+(.12+Math.random()*.15)+")"; x.lineWidth=Math.max(1,k*(.6+Math.random())); const sx=Math.random()*w; x.beginPath(); x.moveTo(sx,Math.random()*h*.3); x.lineTo(sx+(Math.random()-.5)*14*k,h*(.5+Math.random()*.5)); x.stroke(); } }
+  return c;
 }
 function applyPhotoFx(){
   if(!state.raw.some(Boolean)) return;
@@ -2182,7 +2189,7 @@ function applyPhotoFx(){
   setTimeout(()=>{ state.raw.forEach((r,i)=>{ if(r) state.shots[i]=processShot(r); }); baseDirty=true; redraw(); },40);
 }
 (function(){ const m=$("#modes"); CAM_LOOKS.forEach(k=>{ const b=document.createElement("button"); b.dataset.m=k==="none"?"clean":k; b.textContent=LOOKS[k].n; m.append(b); }); })();
-const MODE_FRAME = {clean:"theme", ccd:"ccd", film:"film35", bw:"strip"};
+const MODE_FRAME = {clean:"theme", ccd:"ccd", film:"film35", bw:"strip", booth:"boothstrip", boothc:"boothstrip"};
 function setMode(m){
   state.filter = m==="clean" ? "none" : m;
   state.frame = frameById(MODE_FRAME[m]||"theme"); baseDirty=true; previewFx();
