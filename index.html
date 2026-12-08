@@ -1718,6 +1718,15 @@ body.st-wood #sDone .bottom{gap:6px;padding:6px 10px 10px}
 body.st-wood #sDone .bottom .btn{flex:1 1 30%;min-width:96px;padding:10px 4px 10px;font-size:12px;letter-spacing:.06em}
 body.st-wood #sDone .bottom .btn:not(.shutter){background-size:auto}
 body.st-wood #ejectBox{min-height:330px}
+
+/* result screen: compact buttons so the photo gets the space (all styles) */
+#sDone .top{padding-top:10px}
+.retakeHint{font-size:12px;margin:2px 0}
+#pidBadge{margin:2px 0}
+#btsCard{padding:6px 10px;margin:4px 14px}
+#btsCard video{width:40px;height:40px}
+#sDone .bottom{gap:6px;padding:6px 10px 10px}
+#sDone .bottom .btn{flex:1 1 30%;min-width:96px;padding:10px 6px;font-size:14px}
 </style>
 <style id="pageStyle">@page{size:4in 6in;margin:0}</style>
 </head>
@@ -1834,7 +1843,6 @@ body.st-wood #ejectBox{min-height:330px}
   <div id="cloudStatus"></div>
   <div id="btsCard"><video id="btsPrev" muted playsinline loop autoplay></video><span>🎬 Behind-the-scenes footage<br><small style="font-weight:500;opacity:.7">Tap to watch and save</small></span></div>
   <div class="bottom">
-    <button class="btn alt" id="designBtn">🎨 Pick your design</button>
     <button class="btn" id="printBtn">🖨 Print</button>
     <button class="btn alt" id="saveBtn">⬇ Save</button>
     <button class="btn alt" id="shareBtn" hidden>↗ Share</button>
@@ -3290,7 +3298,7 @@ async function openDesigns(){
 }
 function closeDesigns(){ dsgTok++; $("#dsgOv").hidden=true; }
 $("#dsgTrack").addEventListener("scroll",()=>{ clearTimeout(dsgUpdate.t); dsgUpdate.t=setTimeout(dsgUpdate,40); });
-$("#designBtn").onclick=openDesigns; $("#dsgClose").onclick=closeDesigns;
+$("#dsgClose").onclick=closeDesigns;
 $("#dsgUse").onclick=()=>{
   const d=dsgList[dsgCur]; if(!d) return; const f=d.f; closeDesigns();
   if(f===state.frame) return;
@@ -3329,7 +3337,7 @@ function playWhirr(){
 }
 function startEject(){
   const card=$("#polaCard"), img=$("#finalImg"), fl=$("#polaFlash");
-  $("#polaCap").textContent=nameDate(); $("#polaCap").style.fontSize=(state.layout&&state.layout.tile)?"15px":"";
+  { const t1=state.layout&&state.layout.tile; $("#polaCap").textContent=t1?names():nameDate(); $("#polaCap").style.fontSize=t1?"17px":""; }
   card.classList.remove("eject"); img.classList.remove("develop"); fl.classList.remove("go"); card.style.transform=""; void card.offsetWidth;
   if(matchMedia("(prefers-reduced-motion: reduce)").matches){ card.style.transform="none"; return; }
   fl.classList.add("go"); card.classList.add("eject"); img.classList.add("develop"); playWhirr();
