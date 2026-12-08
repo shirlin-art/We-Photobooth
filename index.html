@@ -1622,6 +1622,40 @@ body.st-red .curtain{display:block;position:absolute;top:0;bottom:0;width:51%;z-
 body.st-red .curtain.l{left:0;transform:translateX(-100%)}
 body.st-red .curtain.r{right:0;transform:translateX(100%)}
 body.st-red #sCam.curtainShut .curtain.l,body.st-red #sCam.curtainShut .curtain.r{transform:none;transition:none}
+
+/* red v2: real velvet curtain + shiny gold + big delivery slot */
+body.st-red{--gold:linear-gradient(135deg,#fff7c8 0%,#f8da6c 16%,#d9a31c 36%,#fde58f 50%,#b9810f 70%,#f6d561 86%,#946510 100%)}
+body.st-red .screen:not(#sEdit),body.st-red #sCam.screen{background:
+ radial-gradient(ellipse 30px 24px at 30px 0,#b01c30 0 96%,transparent 100%) 0 0/60px 44px repeat-x,
+ linear-gradient(180deg,rgba(0,0,0,.6) 0,rgba(0,0,0,0) 9%,rgba(0,0,0,0) 80%,rgba(0,0,0,.55) 100%),
+ radial-gradient(ellipse at 50% 38%,rgba(255,120,120,.20),rgba(0,0,0,0) 62%),
+ repeating-linear-gradient(90deg,rgba(0,0,0,.30) 0,rgba(0,0,0,0) 34px,rgba(255,170,170,.14) 58px,rgba(0,0,0,0) 80px,rgba(0,0,0,.30) 113px),
+ repeating-linear-gradient(90deg,#34030b 0,#6e0d1b 13px,#b8213a 27px,#d23a52 33px,#8d1527 43px,#3a040d 66px)!important}
+body.st-red .boothTop .plaque{background:var(--gold);box-shadow:inset 0 1px 0 #fffbe0,inset 0 -2px 0 rgba(90,55,5,.5),0 0 0 3px #6e4a0a,0 0 0 5px #f6d561,0 8px 16px rgba(0,0,0,.55)}
+body.st-red #sCam #vf{box-shadow:0 0 0 4px #fff0a8,0 0 0 8px #d9a31c,0 0 0 10px #8a5f0c,0 0 0 13px #f6d561,0 0 0 15px #6e4a0a,0 16px 34px rgba(0,0,0,.7)}
+body.st-red .camfx,body.st-red #sCam .modes button.on,body.st-red .btn:not(.shutter),body.st-red .picBadge{background:var(--gold)}
+body.st-red .camfx button{color:#3a2508}
+body.st-red #sCam .modes button,body.st-red #thumbs,body.st-red .swt,body.st-red .swt i{border-color:#f0c84e}
+body.st-red .swt i{background:var(--gold)}
+body.st-red #startBtn.shutter{border:5px solid #f0c84e;box-shadow:0 0 0 3px #6e4a0a,0 0 0 6px #f6d561,0 9px 18px rgba(0,0,0,.6),inset 0 -6px 10px rgba(60,90,160,.35)}
+body.st-red .lamp{background:radial-gradient(circle at 35% 30%,#fff,#ffd45a 55%,#c98a10)}
+body.st-red .btn.alt{background:linear-gradient(180deg,#fff,#d6e6ff 50%,#93b4e8)}
+body.st-red #layouts .lcard,body.st-red #layouts .lcard *{color:#4a0a14!important}
+body.st-red #layouts .lcard{border:3px solid #e8c04a;box-shadow:0 0 0 2px #6e4a0a,0 6px 14px rgba(0,0,0,.45)}
+/* delivery slot like a real booth */
+body.st-red #doneStage::before{padding:5px 12px;font-size:12px;border-radius:3px;background:linear-gradient(180deg,#f4f4f2,#cfd1d4);border:2px solid #8c8f94;letter-spacing:.16em}
+body.st-red #ejectBox{width:min(360px,94vw);border:11px solid;border-image:linear-gradient(135deg,#f4f5f7,#9ea2a8 30%,#e9eaec 52%,#80858c 78%,#c9ccd0) 1;border-radius:0;padding:0;background:linear-gradient(180deg,#0a0807,#26211d 60%,#100d0b);box-shadow:0 0 0 3px #4a4d52,0 10px 24px rgba(0,0,0,.6),inset 0 0 40px #000;margin-top:6px}
+body.st-red #ejectBox::before{left:0;right:0;top:0;height:50px;background:linear-gradient(180deg,#020202,#1c1916 70%,#2c2824);border-bottom:0;box-shadow:inset 0 -8px 10px rgba(0,0,0,.8)}
+body.st-red #ejectBox::after{left:12%;right:12%;top:6px;height:34px;border-radius:14px;background:linear-gradient(90deg,transparent 0 3%,#2a2723 3% 8%,#cfc8b4 8% 14%,#5a564c 14% 17%,transparent 17% 83%,#5a564c 83% 86%,#cfc8b4 86% 92%,#2a2723 92% 97%,transparent 97%);box-shadow:none}
+body.st-red #polaCard{margin-top:56px;padding:10px 10px 30px;background:#fbf8f1;box-shadow:0 6px 18px rgba(0,0,0,.55)}
+body.st-red #sDone .stage#doneStage{flex:1 1 auto}
+body.st-red #sDone .top{padding-top:10px}
+body.st-red .retakeHint{font-size:12px;margin:2px 0}
+body.st-red #pidBadge{margin:2px 0;font-size:13px}
+body.st-red #btsCard{padding:6px 10px;margin:4px 14px}
+body.st-red #btsCard video{width:40px;height:40px}
+body.st-red #sDone .bottom{gap:6px;padding:6px 10px 10px}
+body.st-red #sDone .bottom .btn{flex:1 1 30%;min-width:96px;padding:10px 4px;font-size:12px;letter-spacing:.06em}
 </style>
 <style id="pageStyle">@page{size:4in 6in;margin:0}</style>
 </head>
@@ -2395,7 +2429,7 @@ function fitVF(){
 }
 function fitStage(){
   for (let [stage, el, pw, ph] of [[$("#edStage"), $("#cv"), 4, 4], [$("#ejectBox"), $("#finalImg"), 32, 90]]){
-    const r=stage.getBoundingClientRect(); if(!r.width) continue; if(stage.id==="ejectBox" && (cfg.st==="wood"||cfg.st==="red")) ph=150;
+    const r=stage.getBoundingClientRect(); if(!r.width) continue; if(stage.id==="ejectBox" && (cfg.st==="wood"||cfg.st==="red")) ph=cfg.st==="red"?136:150;
     const k=Math.min((r.width-pw)/W,(r.height-ph)/H); el.style.width=(W*k)+"px"; el.style.height=(H*k)+"px";
   }
 }
