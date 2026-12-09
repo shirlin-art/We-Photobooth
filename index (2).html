@@ -2143,7 +2143,7 @@ function applyTheme(){
   $("#cloudNote").textContent = cl ? ", and are also added to the "+EV().album : "";
   loadLogo();
   $("#gear").hidden=demoLocal()||(hasParams&&cfg.dm!=="1"); $("#goHost").hidden=demoLocal()||(hasParams&&cfg.dm!=="1");
-  $("#demoBack1").hidden=!demoLocal(); $("#demoBack2").hidden=!demoLocal(); $("#doneSp").hidden=demoLocal(); $("#printBtn").hidden=demoLocal();
+  $("#demoBack1").hidden=!demoLocal(); $("#demoBack2").hidden=!demoLocal(); $("#doneSp").hidden=demoLocal(); if(demoLocal()) document.title="We-Photobooth · trial v38 · "+(cfg.st||"classic"); $("#printBtn").hidden=demoLocal();
   const p=PAPERS[cfg.p]; $("#pageStyle").textContent=`@page{size:${p.w} ${p.h};margin:0}`;
   baseDirty=true; buildLayouts();
 }
