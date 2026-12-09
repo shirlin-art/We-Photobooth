@@ -1774,6 +1774,31 @@ body.st-oak #ejectBox::after{left:6%;right:6%;top:6px;height:34px;border-radius:
 body.st-oak #polaCard{margin-top:56px}
 body.st-oak #sDone .bottom .btn:not(.shutter){font-size:12px}
 body.st-oak #sCam .bottom{padding-bottom:20px}
+
+/* ===== oak camera v2: real grain, routed screen, round dish light, tripod ===== */
+body.st-oak{--grain:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='360' height='360'><filter id='f' x='0' y='0' width='100%25' height='100%25'><feTurbulence type='fractalNoise' baseFrequency='0.02 0.0045' numOctaves='5' seed='4' stitchTiles='stitch'/><feColorMatrix type='matrix' values='0 0 0 0 0.36  0 0 0 0 0.20  0 0 0 0 0.07  2.6 0 0 0 -0.95'/></filter><filter id='g' x='0' y='0' width='100%25' height='100%25'><feTurbulence type='fractalNoise' baseFrequency='0.5 0.012' numOctaves='2' seed='9' stitchTiles='stitch'/><feColorMatrix type='matrix' values='0 0 0 0 0.30  0 0 0 0 0.16  0 0 0 0 0.05  0 0 2.2 0 -0.95'/></filter><rect width='100%25' height='100%25' fill='%23d9a96d'/><rect width='100%25' height='100%25' filter='url(%23f)'/><rect width='100%25' height='100%25' filter='url(%23g)' opacity='.55'/></svg>")}
+#oakBox,#oakLegs{display:none}
+body.st-oak #oakBox,body.st-oak #oakLegs{display:block;position:absolute;pointer-events:none}
+body.st-oak #sCam #camStage{background:none!important;box-shadow:none!important;border-radius:0;padding:128px 0 84px}
+body.st-oak #oakBox{z-index:1;border-radius:34px;background:var(--grain);background-size:260px 260px;box-shadow:inset 0 3px 3px rgba(255,240,210,.55),inset 0 -6px 10px rgba(80,40,10,.45),inset 3px 0 6px rgba(255,235,200,.25),inset -3px 0 6px rgba(70,35,8,.3),0 16px 30px rgba(50,28,10,.5)}
+body.st-oak #oakBox::before{content:"";position:absolute;inset:0;border-radius:34px;background:linear-gradient(120deg,rgba(255,240,205,.28),rgba(255,255,255,0) 35%,rgba(60,30,5,.18) 100%)}
+body.st-oak .oakRecess{position:absolute;border-radius:22px;background:var(--grain);background-size:260px 260px;filter:brightness(.88);box-shadow:inset 0 5px 8px rgba(40,20,5,.6),inset 0 -2px 3px rgba(255,235,200,.35),0 1px 0 rgba(255,240,210,.5)}
+body.st-oak .oakLens{position:absolute;left:50%;top:14px;width:58px;height:58px;margin-left:-29px;border-radius:50%;background:var(--grain);background-size:240px 240px;box-shadow:inset 0 3px 3px rgba(255,235,200,.55),inset 0 -4px 6px rgba(60,30,5,.5),0 5px 8px rgba(40,20,5,.5)}
+body.st-oak .oakLens::after{content:"";position:absolute;inset:11px;border-radius:50%;background:radial-gradient(circle at 36% 30%,#5b7690 0 4px,#1b2430 6px 12px,#070708 14px);border:3px solid #141416;box-shadow:inset 0 2px 5px rgba(0,0,0,.8),0 1px 0 rgba(255,235,200,.5)}
+body.st-oak .oakSlot{position:absolute;left:50%;bottom:20px;width:34%;height:14px;margin-left:-17%;border-radius:5px;background:#0e0b09;box-shadow:inset 0 2px 4px #000,0 1px 0 rgba(255,235,200,.45)}
+body.st-oak .oakLight{position:absolute;left:50%;top:-118px;width:104px;height:104px;margin-left:-52px;border-radius:50%;background:radial-gradient(circle at 50% 42%,#ffffff 0 12%,#f1ece4 13% 55%,#d9d2c6 78%,#b9b1a3 100%);box-shadow:0 0 0 5px #cfc8bb,0 0 0 7px #8f887b,0 8px 16px rgba(40,25,10,.5),0 0 40px 10px rgba(255,238,190,.55)}
+body.st-oak .oakLight b{position:absolute;left:50%;top:50%;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#c9c9cc 45%,#7e7e83);box-shadow:0 2px 6px rgba(0,0,0,.45)}
+body.st-oak .oakLight::after{content:"";position:absolute;left:50%;bottom:-18px;width:44px;height:20px;margin-left:-22px;background:linear-gradient(90deg,transparent 0 12%,#aeb1b6 12% 22%,transparent 22% 78%,#aeb1b6 78% 88%,transparent 88%);clip-path:polygon(0 0,100% 0,62% 100%,38% 100%);z-index:-1}
+body.st-oak #oakLegs{z-index:0}
+body.st-oak #oakLegs i{position:absolute;top:0;bottom:0;background:var(--grain);background-size:200px 200px;box-shadow:inset 0 0 0 1px rgba(60,30,5,.25)}
+body.st-oak #oakLegs i:nth-child(1){left:0;width:22%;clip-path:polygon(60% 0,100% 0,40% 100%,0 100%);filter:brightness(.97)}
+body.st-oak #oakLegs i:nth-child(2){right:0;width:22%;clip-path:polygon(0 0,40% 0,100% 100%,60% 100%);filter:brightness(.9)}
+body.st-oak #oakLegs i:nth-child(3){left:46%;width:8%;filter:brightness(.8);clip-path:polygon(0 0,100% 0,100% 86%,0 86%)}
+body.st-oak #sCam #vf{position:relative;z-index:3;border-radius:6px;box-shadow:0 0 0 7px #0d0d0f,0 0 0 9px #333338}
+body.st-oak .boothTop{height:14px;margin:0}
+body.st-oak .boothTop::before,body.st-oak .boothTop::after{display:none}
+body.st-oak #sCam #camStage .trayLbl,body.st-oak #sCam #camStage #thumbs{z-index:4}
+body.st-oak #sCam #camStage .picBadge{top:auto;bottom:6px;right:-6px}
 </style>
 <style id="pageStyle">@page{size:4in 6in;margin:0}</style>
 </head>
@@ -1816,7 +1841,7 @@ body.st-oak #sCam .bottom{padding-bottom:20px}
   <div class="boothTop"><i class="lamp"></i><div class="plaque">PHOTOBOOTH</div><i class="lamp"></i></div>
   <div class="steps"><b>How it works</b><ol><li>Press the big button (or Space)</li><li>Pose! The photos are taken one after another</li><li>Pick a look, decorate, then tap Done to print</li></ol></div>
   <div class="eyeLbl">eye level ↓</div>
-  <div class="stage" id="camStage"><div class="picBadge" id="picBadge" hidden></div>
+  <div class="stage" id="camStage"><div class="picBadge" id="picBadge" hidden></div><div id="oakLegs"><i></i><i></i><i></i></div><div id="oakBox"><i class="oakLight"><b></b></i><i class="oakLens"></i><i class="oakRecess"></i><i class="oakSlot"></i></div>
     <div id="vf">
       <video id="vid" playsinline muted autoplay></video>
       <canvas id="pvgl"></canvas><canvas id="pv"></canvas>
@@ -2566,8 +2591,18 @@ function startPv(){
 function fitVF(){
   if(!state.layout) return;
   const idx = pending.length ? pending[0] : 0, s = state.layout.slots()[idx], r = s.w/s.h;
-  const st = $("#camStage").getBoundingClientRect(); if(!st.width) return;
-  const w = Math.min(st.width-16, (st.height-16)*r), h = w/r, vf=$("#vf"); vf.style.width=w+"px"; vf.style.height=h+"px";
+  const cs=$("#camStage"), st = cs.getBoundingClientRect(); if(!st.width) return;
+  const oak=document.body.classList.contains("st-oak"), cst=getComputedStyle(cs), aw=st.width-parseFloat(cst.paddingLeft)-parseFloat(cst.paddingRight), ah=st.height-parseFloat(cst.paddingTop)-parseFloat(cst.paddingBottom);
+  const w = Math.min(aw-16-(oak?2*OAK.px:0), (ah-16-(oak?OAK.pt+OAK.pb:0))*r), h = w/r, vf=$("#vf"); vf.style.width=w+"px"; vf.style.height=h+"px";
+  if(oak) requestAnimationFrame(placeOak);
+}
+const OAK={px:26,pt:84,pb:62};
+function placeOak(){
+  const cs=$("#camStage"), vf=$("#vf"), ob=$("#oakBox"), lg=$("#oakLegs"); if(!ob||!vf.offsetWidth) return;
+  const a=cs.getBoundingClientRect(), v=vf.getBoundingClientRect(), L=v.left-a.left-OAK.px, T=v.top-a.top-OAK.pt, Wd=v.width+2*OAK.px, Ht=v.height+OAK.pt+OAK.pb;
+  Object.assign(ob.style,{left:L+"px",top:T+"px",width:Wd+"px",height:Ht+"px"});
+  const rec=ob.querySelector(".oakRecess"); Object.assign(rec.style,{left:(OAK.px-14)+"px",right:(OAK.px-14)+"px",top:(OAK.pt-14)+"px",bottom:(OAK.pb-14)+"px"});
+  const legH=Math.max(0,Math.min(170,a.height-(T+Ht)+6)); Object.assign(lg.style,{left:(L+Wd*.12)+"px",width:(Wd*.76)+"px",top:(T+Ht-6)+"px",height:legH+"px"});
 }
 function fitStage(){
   for (let [stage, el, pw, ph] of [[$("#edStage"), $("#cv"), 4, 4], [$("#ejectBox"), $("#finalImg"), 32, 90]]){
