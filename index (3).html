@@ -2054,7 +2054,7 @@ const hasParams = location.search.length > 1;
 const cfg = (()=>{
   let saved={}; try{ saved=JSON.parse(localStorage.getItem("pbcfg2")||"{}"); }catch(e){}
   const q=new URLSearchParams(location.search);
-  if(q.get("tr")==="1") return Object.assign({},DEF,{tr:"1",ev:"none",ly:"strip3x2,duo,square",st:["wood","red","sketch"].includes(q.get("st"))?q.get("st"):""});   /* trial: plain We-Photobooth, nothing saved on the phone */
+  if(q.get("tr")==="1") return Object.assign({},DEF,{tr:"1",ev:"none"});   /* trial: plain We-Photobooth, nothing saved on the phone */
   const o=Object.assign({},DEF,saved); let any=false;
   for(const k of Object.keys(DEF)) if(q.has(k)){ o[k]=q.get(k); any=true; }
   if(!PAPERS[o.p]) o.p="4x6";
@@ -3095,8 +3095,8 @@ function exportCanvas(stamp){
   c.drawImage(base,0,0); drawObjs(c,false); if(mixBW()) bwHalf(c,TW,TW);
   if(stamp!==false && cfg.pi==="1" && state.pid){ c.save(); c.font='700 28px Quicksand,sans-serif'; c.textAlign="right"; c.textBaseline="alphabetic"; c.lineJoin="round"; c.lineWidth=7; c.strokeStyle="rgba(255,255,255,.9)"; c.fillStyle="#222";
     const xs=state.layout&&state.layout.tile?[TW-18,W-18]:[W-22]; xs.forEach(x=>{ c.strokeText("ID "+state.pid,x,H-14); c.fillText("ID "+state.pid,x,H-14); }); c.restore(); }
-  if(demoLocal()){ c.save(); c.globalAlpha=.32; c.fillStyle="#fff"; c.strokeStyle="rgba(0,0,0,.35)"; c.lineWidth=4; const tl=!!(state.layout&&state.layout.tile); c.font='800 '+(tl?44:62)+'px Quicksand,sans-serif'; c.textAlign="center"; c.textBaseline="middle";
-    const cols=tl?[TW/2,TW*1.5]:[W/2]; cols.forEach(x=>{ [.25,.5,.75].forEach(y=>{ c.save(); c.translate(x,H*y); c.rotate(-.5); c.strokeText("We-Photobooth",0,0); c.fillText("We-Photobooth",0,0); c.restore(); }); }); c.restore(); }
+  if(demoLocal()){ c.save(); c.globalAlpha=.32; c.fillStyle="#fff"; c.strokeStyle="rgba(0,0,0,.35)"; c.lineWidth=4; c.font='800 64px Quicksand,sans-serif'; c.textAlign="center"; c.textBaseline="middle";
+    const cols=state.layout&&state.layout.tile?[TW/2,TW*1.5]:[W/2]; cols.forEach(x=>{ [.25,.5,.75].forEach(y=>{ c.save(); c.translate(x,H*y); c.rotate(-.5); c.strokeText("TRIAL",0,0); c.fillText("TRIAL",0,0); c.restore(); }); }); c.restore(); }
   return e;
 }
 Promise.all(['100px "Great Vibes"','700 50px "Playfair Display"','italic 500 38px "Playfair Display"','700 50px Quicksand','50px VT323','50px "Special Elite"','600 50px Caveat'].map(f=>document.fonts.load(f)))
