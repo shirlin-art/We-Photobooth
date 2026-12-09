@@ -1825,6 +1825,7 @@ body.st-oak #sCam #camStage .picBadge{top:auto;bottom:6px;right:-6px}
   <p>Take photos, decorate them, and print a keepsake!</p>
   <button class="btn" id="goStart">Tap to start 📸</button>
   <p style="margin-top:16px"><button class="btn alt small" id="goAlbum" hidden>🖼 View photo album</button></p>
+  <p style="margin-top:10px"><a id="demoBack1" href="sales.html" hidden style="color:inherit;font-weight:700;font-size:15px">← Back to website</a></p>
   <p style="margin-top:4px"><button class="btn alt small" id="goHost" hidden>✏️ Edit names, date &amp; theme</button></p>
   <p class="small-note">Your photos stay on your phone<span id="cloudNote"></span>.</p>
   <button id="gear" aria-label="Host settings" hidden>⚙</button>
@@ -1897,7 +1898,7 @@ body.st-oak #sCam #camStage .picBadge{top:auto;bottom:6px;right:-6px}
 </div>
 
 <section id="sDone" class="screen">
-  <div class="top"><button class="ghost" id="doneBack">← Edit</button><div>Your photo is ready 💖</div><span style="width:60px"></span></div>
+  <div class="top"><button class="ghost" id="doneBack">← Edit</button><div>Your photo is ready 💖</div><a id="demoBack2" href="sales.html" hidden style="width:60px;font-size:13px;font-weight:700;color:inherit;text-align:right;text-decoration:none">🏠 Site</a><span style="width:60px" id="doneSp"></span></div>
   <div class="stage" id="doneStage">
     <svg id="polaCam" viewBox="0 0 320 130" aria-hidden="true">
       <rect x="10" y="8" width="300" height="114" rx="22" fill="#f4efe6" stroke="#cfc6b6" stroke-width="3"/>
@@ -2034,7 +2035,7 @@ body.st-oak #sCam #camStage .picBadge{top:auto;bottom:6px;right:-6px}
 
 <script>
 /* ================= settings ================= */
-const DEF = {b:"", g:"", d:"", c:"#c98f86", p:"4x6", t:"", cn:"", up:"", tg:"wedding-photobooth", raw:"0", ev:"none", lg:"", lang:"", ly:"", mir:"", ls:"", lp:"", dm:"", st:"", pi:"", bw:"", bd:"", mq:""};
+const DEF = {b:"", g:"", d:"", c:"#c98f86", p:"4x6", t:"", cn:"", up:"", tg:"wedding-photobooth", raw:"0", ev:"none", lg:"", lang:"", ly:"", mir:"", ls:"", lp:"", dm:"", st:"", pi:"", bw:"", bd:"", mq:"", tr:""};
 const PAPERS = {
   "4x6": {label:"4 × 6 in (10 × 15 cm)", w:"4in",  h:"6in"},
   "5x7": {label:"5 × 7 in (13 × 18 cm)", w:"5in",  h:"7in"},
@@ -2052,7 +2053,9 @@ const EV = () => EVENTS[cfg.ev] || EVENTS.none;
 const hasParams = location.search.length > 1;
 const cfg = (()=>{
   let saved={}; try{ saved=JSON.parse(localStorage.getItem("pbcfg2")||"{}"); }catch(e){}
-  const o=Object.assign({},DEF,saved), q=new URLSearchParams(location.search); let any=false;
+  const q=new URLSearchParams(location.search);
+  if(q.get("tr")==="1") return Object.assign({},DEF,{tr:"1",ev:"none"});   /* trial: plain We-Photobooth, nothing saved on the phone */
+  const o=Object.assign({},DEF,saved); let any=false;
   for(const k of Object.keys(DEF)) if(q.has(k)){ o[k]=q.get(k); any=true; }
   if(!PAPERS[o.p]) o.p="4x6";
   if(any && !q.has("ly")) o.ly="";
@@ -2136,26 +2139,20 @@ function applyTheme(){
   try{ $("#bfNames").textContent=names(); $("#bfDate").textContent=fmtDate(); $("#mqBig").textContent=(cfg.mq||"PHOTOBOOTH").toUpperCase(); const rd=$("#bfRound"); rd.hidden=!cfg.bd; rd.textContent=""; (cfg.bd||"").split(/\s*=\s*/).forEach((t,i)=>{ if(i){ rd.append(document.createElement("br")); } rd.append(t); }); }catch(e){}
   const tg=$("#wTag"); tg.hidden=!cfg.t; tg.textContent=cfg.t;
   document.title=(cfg.b||(EV().n2&&cfg.g))?names()+" · We-Photobooth":"We-Photobooth";
-  const cl=cloudOn()||demoLocal(); $("#goAlbum").hidden=!cl; $("#albumBtn").hidden=!cl;
+  const cl=cloudOn()&&!demoLocal(); $("#goAlbum").hidden=!cl; $("#albumBtn").hidden=!cl;
   $("#cloudNote").textContent = cl ? ", and are also added to the "+EV().album : "";
   loadLogo();
-  $("#gear").hidden=hasParams&&cfg.dm!=="1"; $("#goHost").hidden=hasParams&&cfg.dm!=="1";
+  $("#gear").hidden=demoLocal()||(hasParams&&cfg.dm!=="1"); $("#goHost").hidden=demoLocal()||(hasParams&&cfg.dm!=="1");
+  $("#demoBack1").hidden=!demoLocal(); $("#demoBack2").hidden=!demoLocal(); $("#doneSp").hidden=demoLocal(); $("#printBtn").hidden=demoLocal();
   const p=PAPERS[cfg.p]; $("#pageStyle").textContent=`@page{size:${p.w} ${p.h};margin:0}`;
   baseDirty=true; buildLayouts();
 }
 const cloudOn = () => !!(cfg.cn && cfg.up);
-/* ---- trial / demo link (dm=1, no cloud): limited strips, DEMO watermark, album kept on this phone only ---- */
-const DEMO_MAX=3; let demoShots=[];
-function demoLocal(){ return cfg.dm==="1" && !(cfg.cn && cfg.up); }
+/* ---- trial link (?tr=1): plain booth, 3 strips per phone, TRIAL watermark, no album / host settings / print ---- */
+const DEMO_MAX=3;
+function demoLocal(){ return cfg.tr==="1"; }
 function demoCount(){ try{ return +localStorage.getItem("pbdemoN")||0; }catch(e){ return 0; } }
-function demoAdd(canvas){ try{ localStorage.setItem("pbdemoN",String(demoCount()+1)); }catch(e){}
-  const one=oneStrip(canvas), sc=Math.min(1,520/one.width), t=mkCanvas(Math.round(one.width*sc),Math.round(one.height*sc)); t.getContext("2d").drawImage(one,0,0,t.width,t.height);
-  demoShots.unshift(t.toDataURL("image/jpeg",.85)); }
-function renderDemoAlbum(){ const grid=$("#albumGrid"), msg=$("#albumMsg"); grid.innerHTML=""; msg.hidden=false;
-  msg.innerHTML="Trial album 🎞️<br><small>Shows photos taken on this phone only. Real events get a private album for all guests. Trial strips left: "+Math.max(0,DEMO_MAX-demoCount())+"</small>";
-  demoShots.forEach(u=>{ const img=document.createElement("img"), t=document.createElement("div"); t.className="tile"; img.src=u;
-    img.onclick=()=>{ $("#bigPhoto").src=u; $("#bigDl").href=u; $("#bigDl").setAttribute("download","trial-photo.jpg"); $("#bigPrint").onclick=()=>toast("Printing is for real events"); const e=$("#bigId"); if(e) e.textContent=""; $("#mPhoto").classList.add("on"); };
-    t.append(img); grid.append(t); }); }
+function demoAdd(){ try{ localStorage.setItem("pbdemoN",String(demoCount()+1)); }catch(e){} }
 
 /* ================= layouts ================= */
 const AX=60, AY=280, AW=1080, AH=1400, G=30;
@@ -3308,7 +3305,7 @@ let lastUploadKey="";
 function uploadFinal(canvas,dataUrl){
   if(!cloudOn()&&!demoLocal()) return; const key=dataUrl.length+":"+dataUrl.slice(2000,2060)+dataUrl.slice(-60);
   if(key===lastUploadKey) return; lastUploadKey=key;
-  if(demoLocal()){ demoAdd(canvas); return; }
+  if(demoLocal()){ demoAdd(); return; }
   const id=state.pid+(state.layout&&state.layout.tile?"_2":""); canvas.toBlob(b=>b&&enqueue(b,cfg.tg,"image",id),"image/jpeg",.92);
 }
 const cld = p => `https://res.cloudinary.com/${encodeURIComponent(cfg.cn)}/image/${p}`;
@@ -3344,8 +3341,8 @@ function openBig(path,id,sheet){ const cr=sheet?"c_crop,w_0.5,h_1.0,g_west/":"";
   $("#bigPrint").onclick=()=>printUrl(cld(`upload/c_limit,w_1800,q_auto/${path}`));
   $("#mPhoto").classList.add("on");
 }
-function openAlbum(){ if(demoLocal()){ show("sAlbum"); renderDemoAlbum(); return; } if(!cloudOn()){ toast("The album isn't set up yet"); return; } show("sAlbum"); loadAlbum(); }
-$("#goAlbum").onclick=openAlbum; $("#albumBtn").onclick=openAlbum; $("#albRefresh").onclick=()=>demoLocal()?renderDemoAlbum():loadAlbum();
+function openAlbum(){ if(demoLocal()||!cloudOn()){ toast("The album isn't set up yet"); return; } show("sAlbum"); loadAlbum(); }
+$("#goAlbum").onclick=openAlbum; $("#albumBtn").onclick=openAlbum; $("#albRefresh").onclick=loadAlbum;
 $("#albBack").onclick=()=>show("sWelcome");
 
 /* ================= done / print / save ================= */
