@@ -1727,6 +1727,53 @@ body.st-wood #ejectBox{min-height:330px}
 #btsCard video{width:40px;height:40px}
 #sDone .bottom{gap:6px;padding:6px 10px 10px}
 #sDone .bottom .btn{flex:1 1 30%;min-width:96px;padding:10px 6px;font-size:14px}
+
+/* ===== wooden style v3: walnut booth, olive curtain, oak camera on stand ===== */
+body.st-oak{--oak:repeating-linear-gradient(92deg,rgba(90,50,15,.10) 0 2px,rgba(255,255,255,0) 2px 8px),repeating-linear-gradient(88deg,rgba(255,235,200,.12) 0 1px,rgba(0,0,0,0) 1px 15px),linear-gradient(180deg,#d6a468,#c28f52 50%,#b5803f);--wal:repeating-linear-gradient(90deg,rgba(0,0,0,.18) 0 2px,rgba(255,255,255,.04) 2px 5px,rgba(0,0,0,.10) 5px 11px,rgba(255,255,255,.06) 11px 13px),linear-gradient(180deg,#6e452a,#5a3820 50%,#4a2c17)}
+body.st-oak .screen:not(#sEdit),body.st-oak #sCam.screen{background:radial-gradient(ellipse at 50% 35%,#efe4d3,#d9cbb7 65%,#c7b7a1)!important;box-shadow:none!important;color:#3a2412;padding-left:22px;padding-right:22px}
+body.st-oak .screen:not(#sEdit)::before,body.st-oak #sCam::before{content:"";position:absolute;inset:0;z-index:15;pointer-events:none;background:none!important;border:15px solid transparent;border-image:repeating-linear-gradient(180deg,rgba(0,0,0,.18) 0 2px,rgba(255,255,255,.04) 2px 5px,rgba(0,0,0,.10) 5px 11px,rgba(255,255,255,.06) 11px 13px),linear-gradient(180deg,#6e452a,#5a3820 50%,#4a2c17) 1;border-image:linear-gradient(180deg,#7a4d2e,#5a3820 50%,#4a2c17) 1;box-shadow:inset 0 0 0 2px rgba(0,0,0,.35),inset 0 0 40px rgba(60,35,15,.35);border-radius:0}
+body.st-oak .screen:not(#sEdit) .ghost,body.st-oak #sCam .ghost,body.st-oak #sWelcome p,body.st-oak #sWelcome .tag,body.st-oak #sWelcome .small-note,body.st-oak .retakeHint,body.st-oak #cloudStatus,body.st-oak #sLayout h2,body.st-oak #sAlbum #albumMsg,body.st-oak #shutHint,body.st-oak #pidBadge{color:#3a2412}
+body.st-oak #sWelcome h1{color:#4a2c17;text-shadow:0 2px 0 rgba(255,255,255,.55)}
+body.st-oak #sWelcome .date{color:#8a5a34}
+body.st-oak #pidBadge b{background:rgba(90,56,32,.12);color:#5a3820}
+body.st-oak .plaque,body.st-oak .boothTop .plaque{background:var(--wal);color:#f3e2c6;border:2px solid #2e1a0c;font-family:"Quicksand",sans-serif;letter-spacing:.3em;box-shadow:0 5px 12px rgba(0,0,0,.35)}
+body.st-oak .btn:not(.shutter){background:linear-gradient(180deg,#8a5a34,#5a3820);color:#f6e7d0;border:2px solid #2e1a0c;box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 4px 10px rgba(0,0,0,.3);font-family:Quicksand,sans-serif;text-transform:none;letter-spacing:.02em}
+body.st-oak .btn.alt:not(.shutter){background:linear-gradient(180deg,#f3e6d0,#d9c4a2);color:#4a2c17;border-color:#8a5a34}
+/* olive velvet curtain hanging at the left, like the booth doorway */
+body.st-oak #sWelcome::after{content:"";position:absolute;left:15px;top:15px;width:15%;height:34%;z-index:0;pointer-events:none;background:repeating-linear-gradient(90deg,#3f4a1c 0,#6b7a2c 14px,#9aa648 24px,#65732a 34px,#38431a 48px);border-radius:0 0 40px 6px;box-shadow:4px 6px 14px rgba(0,0,0,.35),inset 0 -22px 26px rgba(0,0,0,.25);clip-path:polygon(0 0,100% 0,96% 70%,88% 94%,70% 100%,52% 94%,34% 100%,16% 94%,0 100%)}
+/* camera screen: dish light + oak camera box with lens and black screen */
+body.st-oak .boothTop{display:flex;justify-content:center;align-items:flex-end;gap:0;height:64px;margin:6px 0 -2px;position:relative;z-index:3}
+body.st-oak .boothTop .plaque{display:none}
+body.st-oak .boothTop::before{content:"";width:130px;height:62px;border-radius:130px 130px 0 0/62px 62px 0 0;background:radial-gradient(ellipse at 50% 100%,#fffdf0 0,#fff1c9 40%,#e7d7ad 75%,#bfae84 100%);border:3px solid #6a5a3a;border-bottom:0;box-shadow:0 0 28px 8px rgba(255,236,170,.65);transform:rotate(-8deg);transform-origin:50% 100%}
+body.st-oak .boothTop::after{content:"";position:absolute;bottom:-6px;left:50%;width:10px;height:14px;margin-left:-5px;background:#222;border-radius:2px}
+body.st-oak .boothTop .lamp{position:absolute;right:10px;top:8px;width:11px;height:11px;border-radius:50%;background:#33e07a;box-shadow:0 0 10px 3px rgba(51,224,122,.8);opacity:1}
+body.st-oak .boothTop .lamp:first-child{display:none}
+body.st-oak #sCam.shooting .lamp{background:#ff4a3a;box-shadow:0 0 12px 4px rgba(255,74,58,.85)}
+body.st-oak #sCam #camStage{background:var(--oak);border-radius:26px;padding:64px 14px 16px;margin-right:84px;box-shadow:inset 0 2px 0 rgba(255,255,255,.35),inset 0 -4px 10px rgba(80,40,10,.35),0 14px 28px rgba(60,35,15,.45);position:relative}
+body.st-oak #sCam #camStage::before{content:"";position:absolute;top:14px;left:50%;width:38px;height:38px;margin-left:-19px;border-radius:50%;background:radial-gradient(circle at 38% 32%,#4a5f78 0 4px,#1b2430 6px 12px,#0b0b0d 13px);border:4px solid #1a1a1c;box-shadow:0 0 0 3px #8a6a3c,inset 0 2px 4px rgba(255,255,255,.2)}
+body.st-oak #sCam #vf{border-radius:6px;box-shadow:0 0 0 10px #0d0d0f,0 0 0 12px #3a3a3e,inset 0 0 0 0 transparent}
+body.st-oak #sCam #vf::after{box-shadow:inset 0 0 30px rgba(0,0,0,.35)}
+body.st-oak #sCam #camStage .trayLbl{background:linear-gradient(180deg,#f3e6d0,#d9c4a2);border:2px solid #8a5a34;color:#4a2c17;font-family:Quicksand,sans-serif;letter-spacing:.08em}
+body.st-oak #sCam #camStage #thumbs{background:var(--wal);border:2px solid #2e1a0c;box-shadow:inset 0 0 12px rgba(0,0,0,.6)}
+body.st-oak .camfx{background:linear-gradient(180deg,#f3e6d0,#d9c4a2);box-shadow:inset 0 1px 0 #fff,0 3px 8px rgba(60,35,15,.3)}
+body.st-oak .camfx button,body.st-oak #sCam .modes button{color:#4a2c17;background:transparent;font-family:Quicksand,sans-serif}
+body.st-oak #sCam .modes button{background:#f3e6d0;border:1.5px solid #8a5a34}
+body.st-oak #sCam .modes button.on{background:linear-gradient(180deg,#8a5a34,#5a3820);color:#f6e7d0}
+body.st-oak #startBtn.shutter{background:radial-gradient(circle at 50% 35%,#f4e7d3,#d3bd98);box-shadow:0 0 0 5px #3a2412,0 0 0 8px #8a5a34,0 8px 16px rgba(60,35,15,.5)}
+body.st-oak #sCam #count{color:#fff3d6;text-shadow:0 4px 0 #3a2412,0 0 30px rgba(0,0,0,.8)}
+body.st-oak #camTitle{background:var(--wal);color:#f6e7d0}
+body.st-oak .bwToggle{color:#4a2c17}
+/* delivery slot: walnut grain panel, chrome slot, metal plaque with screws */
+body.st-oak #sDone.screen{background:repeating-linear-gradient(90deg,rgba(0,0,0,.20) 0 1px,rgba(255,255,255,.03) 1px 4px,rgba(0,0,0,.10) 4px 9px,rgba(255,235,200,.06) 9px 11px,rgba(0,0,0,.16) 11px 12px),linear-gradient(180deg,#7a4d2c,#5e3a20 55%,#4e3019)!important;color:#f6e7d0}
+body.st-oak #sDone.screen .ghost,body.st-oak #sDone .retakeHint,body.st-oak #sDone #pidBadge,body.st-oak #sDone #cloudStatus,body.st-oak #sDone h1,body.st-oak #sDone .top span{color:#f6e7d0}
+body.st-oak #sDone #pidBadge b{background:rgba(0,0,0,.3);color:#f3dc8e}
+body.st-oak #doneStage::before{content:"PHOTOS\A DELIVERED\A HERE";white-space:pre;text-align:center;font:400 22px/1.05 Anton,Oswald,Impact,"Arial Narrow",sans-serif;letter-spacing:.02em;color:#1a1a1a;padding:12px 26px;border-radius:3px;border:0;background:radial-gradient(circle at 12px 12px,#e8e8e8 0 2px,#555 3px 4px,transparent 5px),radial-gradient(circle at calc(100% - 12px) 12px,#e8e8e8 0 2px,#555 3px 4px,transparent 5px),radial-gradient(circle at 12px calc(100% - 12px),#e8e8e8 0 2px,#555 3px 4px,transparent 5px),radial-gradient(circle at calc(100% - 12px) calc(100% - 12px),#e8e8e8 0 2px,#555 3px 4px,transparent 5px),repeating-linear-gradient(95deg,rgba(255,255,255,.35) 0 2px,rgba(0,0,0,.05) 2px 5px),linear-gradient(135deg,#d6d8db,#a2a6ab 45%,#c9ccd0);box-shadow:inset 0 0 0 1px rgba(255,255,255,.5),0 6px 12px rgba(0,0,0,.5);margin:2px 0 10px}
+body.st-oak #ejectBox{width:min(320px,86vw);border:12px solid;border-image:linear-gradient(135deg,#f6f7f9,#9ea2a8 30%,#e9eaec 52%,#80858c 78%,#c9ccd0) 1;border-radius:0;padding:0;background:linear-gradient(180deg,#0a0807,#26211d 60%,#100d0b);box-shadow:0 0 0 3px #4a4d52,0 10px 24px rgba(0,0,0,.6),inset 0 0 40px #000}
+body.st-oak #ejectBox::before{left:0;right:0;top:0;height:50px;border-bottom:0;background:linear-gradient(180deg,#020202,#1c1916 70%,#2c2824);box-shadow:inset 0 -8px 10px rgba(0,0,0,.8)}
+body.st-oak #ejectBox::after{left:6%;right:6%;top:6px;height:34px;border-radius:12px;background:linear-gradient(90deg,#2a2723 0 5%,#cfc8b4 5% 11%,#5a564c 11% 14%,transparent 14% 86%,#5a564c 86% 89%,#cfc8b4 89% 95%,#2a2723 95%);box-shadow:none}
+body.st-oak #polaCard{margin-top:56px}
+body.st-oak #sDone .bottom .btn:not(.shutter){font-size:12px}
+body.st-oak #sCam .bottom{padding-bottom:20px}
 </style>
 <style id="pageStyle">@page{size:4in 6in;margin:0}</style>
 </head>
@@ -3337,7 +3384,7 @@ function playWhirr(){
 }
 function startEject(){
   const card=$("#polaCard"), img=$("#finalImg"), fl=$("#polaFlash");
-  { const t1=state.layout&&state.layout.tile; $("#polaCap").textContent=t1?names():nameDate(); $("#polaCap").style.fontSize=t1?"17px":""; }
+  { const t1=state.layout&&state.layout.tile; $("#polaCap").textContent=t1?names():nameDate(); { const tx=$("#polaCap").textContent; $("#polaCap").style.fontSize=(t1||tx.length>16)?"17px":""; } }
   card.classList.remove("eject"); img.classList.remove("develop"); fl.classList.remove("go"); card.style.transform=""; void card.offsetWidth;
   if(matchMedia("(prefers-reduced-motion: reduce)").matches){ card.style.transform="none"; return; }
   fl.classList.add("go"); card.classList.add("eject"); img.classList.add("develop"); playWhirr();
@@ -3347,7 +3394,7 @@ $("#againBtn").onclick = () => {
   state.filter="none"; state.frame=THEME; state.beauty={on:true,sm:40,co:30,cl:0,tone:1}; show("sWelcome");
 };
 
-function applyStyle(){ document.body.classList.toggle("st-wood",cfg.st==="wood"||cfg.st==="red"); document.body.classList.toggle("st-red",cfg.st==="red"); document.body.classList.toggle("st-sketch",cfg.st==="sketch");
+function applyStyle(){ document.body.classList.toggle("st-wood",cfg.st==="wood"||cfg.st==="red"); document.body.classList.toggle("st-red",cfg.st==="red"); document.body.classList.toggle("st-oak",cfg.st==="wood"); document.body.classList.toggle("st-sketch",cfg.st==="sketch");
   try{ const th=$("#thumbs"), lb=document.querySelector(".trayLbl"), sc=$("#sCam"), cs=$("#camStage");
     if(cfg.st==="wood"||cfg.st==="red"){ cs.append(lb,th); } else { const bt=sc.querySelector(".bottom"); sc.insertBefore(th,bt); sc.insertBefore(lb,bt); } }catch(e){} }
 applyStyle();
