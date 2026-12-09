@@ -42,7 +42,7 @@ footer{text-align:center;padding:30px 0 50px;font-size:13px;opacity:.6}
 <span class="pill">✨ Founding price — first 10 events only</span>
 <h1>Your own photobooth.<br>On every guest's phone.</h1>
 <p>Guests scan one QR code, pick a frame, take retro photobooth strips, and every photo lands in your private album. No app. No queue. No hardware to rent.</p>
-<a class="btn" href="#price">See prices</a> &nbsp; <a class="btn alt" id="demoBtn" href="index.html">Try 3 free strips</a>
+<a class="btn" href="#price">See prices</a> &nbsp; <a class="btn alt" id="demoBtn" href="index.html">Try the camera free</a>
 <div class="strips">
 <div class="strip" style="--r:-6deg"><i style="background:#f6d9d6"></i><i style="background:#e8c3a5"></i><i style="background:#d9a79e"></i>FOREVER</div>
 <div class="strip" style="--r:3deg;background:#6e1722;color:#e7c98b"><i style="background:#8c2a38"></i><i style="background:#a63a49"></i><i style="background:#7a1d2a"></i>BOOTH</div>
@@ -102,7 +102,7 @@ footer{text-align:center;padding:30px 0 50px;font-size:13px;opacity:.6}
 <script>
 /* ====== EDIT THESE ====== */
 const WHATSAPP="60123456789";   /* your number: country code, no + or spaces */
-const DEMO_URL="index.html?dm=1&st=wood&ev=wedding&b=Ava&g=Ben&c=%23c98f86";   /* trial booth: 3 free strips, TRIAL watermark, album on that phone only */
+const DEMO_URL="index.html?tr=1";   /* trial booth: 3 free strips, TRIAL watermark */
 /* ======================== */
 const wa=(plan)=>"https://wa.me/"+WHATSAPP+"?text="+encodeURIComponent("Hi! I'd like the "+(plan||"photobooth")+" package. Event type: \nDate: \nStyle I like: ");
 document.getElementById("waBtn").href=wa();
