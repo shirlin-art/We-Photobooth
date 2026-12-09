@@ -2136,7 +2136,7 @@ function applyTheme(){
   try{ $("#bfNames").textContent=names(); $("#bfDate").textContent=fmtDate(); $("#mqBig").textContent=(cfg.mq||"PHOTOBOOTH").toUpperCase(); const rd=$("#bfRound"); rd.hidden=!cfg.bd; rd.textContent=""; (cfg.bd||"").split(/\s*=\s*/).forEach((t,i)=>{ if(i){ rd.append(document.createElement("br")); } rd.append(t); }); }catch(e){}
   const tg=$("#wTag"); tg.hidden=!cfg.t; tg.textContent=cfg.t;
   document.title=(cfg.b||(EV().n2&&cfg.g))?names()+" · We-Photobooth":"We-Photobooth";
-  const cl=cloudOn(); $("#goAlbum").hidden=!cl; $("#albumBtn").hidden=!cl;
+  const cl=cloudOn()||demoLocal(); $("#goAlbum").hidden=!cl; $("#albumBtn").hidden=!cl;
   $("#cloudNote").textContent = cl ? ", and are also added to the "+EV().album : "";
   loadLogo();
   $("#gear").hidden=hasParams&&cfg.dm!=="1"; $("#goHost").hidden=hasParams&&cfg.dm!=="1";
@@ -2144,6 +2144,18 @@ function applyTheme(){
   baseDirty=true; buildLayouts();
 }
 const cloudOn = () => !!(cfg.cn && cfg.up);
+/* ---- trial / demo link (dm=1, no cloud): limited strips, DEMO watermark, album kept on this phone only ---- */
+const DEMO_MAX=3; let demoShots=[];
+function demoLocal(){ return cfg.dm==="1" && !(cfg.cn && cfg.up); }
+function demoCount(){ try{ return +localStorage.getItem("pbdemoN")||0; }catch(e){ return 0; } }
+function demoAdd(canvas){ try{ localStorage.setItem("pbdemoN",String(demoCount()+1)); }catch(e){}
+  const one=oneStrip(canvas), sc=Math.min(1,520/one.width), t=mkCanvas(Math.round(one.width*sc),Math.round(one.height*sc)); t.getContext("2d").drawImage(one,0,0,t.width,t.height);
+  demoShots.unshift(t.toDataURL("image/jpeg",.85)); }
+function renderDemoAlbum(){ const grid=$("#albumGrid"), msg=$("#albumMsg"); grid.innerHTML=""; msg.hidden=false;
+  msg.innerHTML="Trial album 🎞️<br><small>Shows photos taken on this phone only. Real events get a private album for all guests. Trial strips left: "+Math.max(0,DEMO_MAX-demoCount())+"</small>";
+  demoShots.forEach(u=>{ const img=document.createElement("img"), t=document.createElement("div"); t.className="tile"; img.src=u;
+    img.onclick=()=>{ $("#bigPhoto").src=u; $("#bigDl").href=u; $("#bigDl").setAttribute("download","trial-photo.jpg"); $("#bigPrint").onclick=()=>toast("Printing is for real events"); const e=$("#bigId"); if(e) e.textContent=""; $("#mPhoto").classList.add("on"); };
+    t.append(img); grid.append(t); }); }
 
 /* ================= layouts ================= */
 const AX=60, AY=280, AW=1080, AH=1400, G=30;
@@ -2266,6 +2278,7 @@ const modeOf = () => state.filter==="none" ? "clean" : state.filter;
 
 /* ================= welcome / layout ================= */
 $("#goStart").onclick = () => {
+  if(demoLocal() && demoCount()>=DEMO_MAX){ toast("Trial finished 🎉 Message us to book your own booth!"); return; }
   if(cfg.st==="red"){ const bf=$("#bfront"); bf.classList.add("open"); setTimeout(()=>{ show("sLayout"); setTimeout(()=>bf.classList.remove("open"),400); },700); }
   else show("sLayout");
 };
@@ -3085,6 +3098,8 @@ function exportCanvas(stamp){
   c.drawImage(base,0,0); drawObjs(c,false); if(mixBW()) bwHalf(c,TW,TW);
   if(stamp!==false && cfg.pi==="1" && state.pid){ c.save(); c.font='700 28px Quicksand,sans-serif'; c.textAlign="right"; c.textBaseline="alphabetic"; c.lineJoin="round"; c.lineWidth=7; c.strokeStyle="rgba(255,255,255,.9)"; c.fillStyle="#222";
     const xs=state.layout&&state.layout.tile?[TW-18,W-18]:[W-22]; xs.forEach(x=>{ c.strokeText("ID "+state.pid,x,H-14); c.fillText("ID "+state.pid,x,H-14); }); c.restore(); }
+  if(demoLocal()){ c.save(); c.globalAlpha=.32; c.fillStyle="#fff"; c.strokeStyle="rgba(0,0,0,.35)"; c.lineWidth=4; c.font='800 64px Quicksand,sans-serif'; c.textAlign="center"; c.textBaseline="middle";
+    const cols=state.layout&&state.layout.tile?[TW/2,TW*1.5]:[W/2]; cols.forEach(x=>{ [.25,.5,.75].forEach(y=>{ c.save(); c.translate(x,H*y); c.rotate(-.5); c.strokeText("TRIAL",0,0); c.fillText("TRIAL",0,0); c.restore(); }); }); c.restore(); }
   return e;
 }
 Promise.all(['100px "Great Vibes"','700 50px "Playfair Display"','italic 500 38px "Playfair Display"','700 50px Quicksand','50px VT323','50px "Special Elite"','600 50px Caveat'].map(f=>document.fonts.load(f)))
@@ -3291,8 +3306,9 @@ async function pumpUploads(){
 }
 let lastUploadKey="";
 function uploadFinal(canvas,dataUrl){
-  if(!cloudOn()) return; const key=dataUrl.length+":"+dataUrl.slice(2000,2060)+dataUrl.slice(-60);
+  if(!cloudOn()&&!demoLocal()) return; const key=dataUrl.length+":"+dataUrl.slice(2000,2060)+dataUrl.slice(-60);
   if(key===lastUploadKey) return; lastUploadKey=key;
+  if(demoLocal()){ demoAdd(canvas); return; }
   const id=state.pid+(state.layout&&state.layout.tile?"_2":""); canvas.toBlob(b=>b&&enqueue(b,cfg.tg,"image",id),"image/jpeg",.92);
 }
 const cld = p => `https://res.cloudinary.com/${encodeURIComponent(cfg.cn)}/image/${p}`;
@@ -3328,8 +3344,8 @@ function openBig(path,id,sheet){ const cr=sheet?"c_crop,w_0.5,h_1.0,g_west/":"";
   $("#bigPrint").onclick=()=>printUrl(cld(`upload/c_limit,w_1800,q_auto/${path}`));
   $("#mPhoto").classList.add("on");
 }
-function openAlbum(){ if(!cloudOn()){ toast("The album isn't set up yet"); return; } show("sAlbum"); loadAlbum(); }
-$("#goAlbum").onclick=openAlbum; $("#albumBtn").onclick=openAlbum; $("#albRefresh").onclick=loadAlbum;
+function openAlbum(){ if(demoLocal()){ show("sAlbum"); renderDemoAlbum(); return; } if(!cloudOn()){ toast("The album isn't set up yet"); return; } show("sAlbum"); loadAlbum(); }
+$("#goAlbum").onclick=openAlbum; $("#albumBtn").onclick=openAlbum; $("#albRefresh").onclick=()=>demoLocal()?renderDemoAlbum():loadAlbum();
 $("#albBack").onclick=()=>show("sWelcome");
 
 /* ================= done / print / save ================= */
@@ -3445,7 +3461,7 @@ async function printCanvas(c){
   const img=$("#printImg"); img.onload=()=>setTimeout(()=>{ try{ window.print(); }catch(e){ toast("Printing isn't available here."); } },200); img.src=c.toDataURL("image/jpeg",.95);
 }
 function printUrl(src){ const i=new Image(); i.crossOrigin="anonymous"; i.onload=()=>{ const c=document.createElement("canvas"); c.width=i.naturalWidth; c.height=i.naturalHeight; c.getContext("2d").drawImage(i,0,0); printCanvas(c); }; i.src=src; }
-$("#printBtn").onclick = () => finalCanvas && printCanvas(finalCanvas);
+$("#printBtn").onclick = () => { if(demoLocal()){ toast("Printing is for real events"); return; } finalCanvas && printCanvas(finalCanvas); };
 const toBlob = c => new Promise(r=>c.toBlob(r,"image/jpeg",.95));
 $("#saveBtn").onclick = async () => {
   if(!finalCanvas) return; const blob=await toBlob(showCanvas||finalCanvas), url=URL.createObjectURL(blob);
