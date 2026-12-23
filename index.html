@@ -2232,7 +2232,7 @@ const TFONTS = [
 const TCOLORS = ["#ffffff","#222222","#c98f86","#b8935a","#e0457b","#2b6fd6","#3f8f5f","#ff9a2e","#f5d142","#9b5de5"];
 
 const state = {layout:null, raw:[], shots:[], frame:THEME, objs:[], sel:null, tab:"stickers", cat:"✍ Names", editText:null, tfont:0, tcolor:"#ffffff", gcolor:"#ffffff",
-  beauty:{on:true, sm:40, co:30, cl:0, tone:1}, filter:"none"};
+  beauty:{on:true, sm:60, co:45, cl:0, tone:3}, filter:"none"};
 
 /* ================= helpers ================= */
 function show(id){ document.querySelectorAll(".screen").forEach(s=>s.classList.toggle("active", s.id===id)); requestAnimationFrame(()=>{fitVF();fitStage();}); }
@@ -2304,7 +2304,7 @@ const BP=new Float32Array(3);
 /* skin tone presets, measured against reference phone photos: name, brightness (0-255 luma), red shift, yellow shift, extra smoothing, shine tamer, glow */
 const SKT=[["Original",0,0,0,0,0,0],["Natural",2.7,-1.5,.6,.04,0,0],["Classic",1.5,.5,-1.5,0,0,0],["Flawless",11,-2.4,.9,.10,0,.10],["Matte",2.8,-1,.5,.05,.25,0],["Glossy",1,-.9,.5,.14,0,.30],["Radiance",1.8,-1.2,.4,.32,0,.25]];
 const SKP=new Float32Array(8);   /* smooth, conceal, clarify, dY, dRed, dYellow, shine, glow */
-function setSkin(B){ const t=SKT[B.tone||0]; SKP[0]=Math.min(.95,.8*(B.sm||0)/100+t[4]); SKP[1]=(B.co||0)/100; SKP[2]=(B.cl||0)/100; SKP[3]=t[1]; SKP[4]=t[2]; SKP[5]=t[3]; SKP[6]=t[5]; SKP[7]=t[6]; }
+function setSkin(B){ const t=SKT[B.tone||0]; SKP[0]=Math.min(.97,1.25*(B.sm||0)/100+t[4]); SKP[1]=Math.min(1.2,1.15*(B.co||0)/100); SKP[2]=(B.cl||0)/100; SKP[3]=t[1]; SKP[4]=t[2]; SKP[5]=t[3]; SKP[6]=t[5]; SKP[7]=t[6]; }
 const skinOn = B => !!B.on && ((B.sm||0)>0 || (B.co||0)>0 || (B.cl||0)>0 || (B.tone||0)>0);
 function beautyPx(r,g,b,t1r,t1g,t1b,t2r,t2g,t2b){
   const sm=SKP[0], co=SKP[1], cl=SKP[2];
@@ -2670,12 +2670,18 @@ const BSL=[["sm","Smooth"],["co","Conceal"],["cl","Clarify"]];
 function beautyControls(live,onChange){
   const B=state.beauty, box=document.createElement("div"); box.className="bctl";
   const top=document.createElement("label"); top.className="bsw"; const cb=document.createElement("input"); cb.type="checkbox"; cb.checked=B.on; top.append(cb,tr("✨ Beauty")); box.append(top);
-  const rgs=[]; BSL.forEach(([k,n])=>{
+  const rgs=[], vs=[];
+  const PRE=[["Natural",40,30,0,1],["Soft glow",60,45,0,3],["Radiant",75,55,0,6],["Max",90,70,5,3]];
+  const prow=document.createElement("div"); prow.className="trow"; let tlist=null;
+  PRE.forEach(([nm,a,b2,c2,t])=>{ const pb=document.createElement("button"); pb.className="tchip"; pb.textContent=tr(nm);
+    pb.onclick=()=>{ B.on=true; cb.checked=true; B.sm=a; B.co=b2; B.cl=c2; B.tone=t; ["sm","co","cl"].forEach((k,i)=>{ rgs[i].disabled=false; rgs[i].value=B[k]; vs[i].textContent=B[k]; }); if(tlist) tlist.querySelectorAll(".tchip").forEach((c,j)=>c.classList.toggle("on",j===t)); onChange(); };
+    prow.append(pb); }); box.append(prow);
+  BSL.forEach(([k,n])=>{
     const row=document.createElement("div"), lb=document.createElement("span"), rg=document.createElement("input"), v=document.createElement("b"); row.className="brow";
-    lb.textContent=tr(n); rg.type="range"; rg.min=0; rg.max=100; rg.step=5; rg.value=B[k]||0; rg.disabled=!B.on; v.textContent=rg.value; rgs.push(rg);
+    lb.textContent=tr(n); rg.type="range"; rg.min=0; rg.max=100; rg.step=5; rg.value=B[k]||0; rg.disabled=!B.on; v.textContent=rg.value; rgs.push(rg); vs.push(v);
     rg.oninput=()=>{ B[k]=+rg.value; v.textContent=rg.value; if(live) onChange(); }; rg.onchange=()=>{ B[k]=+rg.value; onChange(); };
     row.append(lb,rg,v); box.append(row); });
-  const tl=document.createElement("div"); tl.className="tlab"; tl.textContent=tr("Skin tone"); const trw=document.createElement("div"); trw.className="trow";
+  const tl=document.createElement("div"); tl.className="tlab"; tl.textContent=tr("Skin tone"); const trw=document.createElement("div"); trw.className="trow"; tlist=trw;
   SKT.forEach((t,i)=>{ const b=document.createElement("button"); b.className="tchip"+((B.tone||0)===i?" on":""); b.textContent=tr(t[0]); b.onclick=()=>{ B.tone=i; trw.querySelectorAll(".tchip").forEach((c,j)=>c.classList.toggle("on",j===i)); onChange(); }; trw.append(b); });
   cb.onchange=()=>{ B.on=cb.checked; rgs.forEach(r=>r.disabled=!B.on); onChange(); };
   box.append(tl,trw); return box;
@@ -3439,7 +3445,7 @@ function startEject(){
 }
 $("#againBtn").onclick = () => {
   state.layout=null; state.raw=[]; state.shots=[]; state.objs=[]; state.sel=null; state.editText=null; state.logoGone=false; lastUploadKey=""; state.bts=null; state.pid=null; state.pidSig=""; btsUploaded=null; showBts();
-  state.filter="none"; state.frame=THEME; state.beauty={on:true,sm:40,co:30,cl:0,tone:1}; show("sWelcome");
+  state.filter="none"; state.frame=THEME; state.beauty={on:true,sm:60,co:45,cl:0,tone:3}; show("sWelcome");
 };
 
 function applyStyle(){ document.body.classList.toggle("st-wood",cfg.st==="wood"||cfg.st==="red"); document.body.classList.toggle("st-red",cfg.st==="red"); document.body.classList.toggle("st-oak",cfg.st==="wood"); document.body.classList.toggle("st-sketch",cfg.st==="sketch");
